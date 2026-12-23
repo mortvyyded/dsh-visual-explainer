@@ -1,0 +1,60 @@
+{
+  "name": "@local/dsh-visual-explainer",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Proactive SVG explanation cards for DeepSeek Harness chat: structured JSON specs rendered locally, plus an auto-prompt policy and the visual-explainer runtime skill. English, Russian and Chinese out of the box.",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "skills",
+    "bin",
+    "locale",
+    "docs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "README.ru.md",
+    "README.zh.md"
+  ],
+  "scripts": {
+    "preview": "node bin/preview.mjs out dark ru"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "svg",
+    "diagram",
+    "visualization",
+    "mermaid-alternative"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mortvyyded/dsh-visual-explainer.git"
+  },
+  "homepage": "https://github.com/mortvyyded/dsh-visual-explainer#readme",
+  "bugs": {
+    "url": "https://github.com/mortvyyded/dsh-visual-explainer/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

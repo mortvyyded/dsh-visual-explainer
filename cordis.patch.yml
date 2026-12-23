@@ -1,0 +1,6 @@
+# DeepSeek Harness bundle patch for @local/dsh-visual-explainer.
+# Host-only plugin: registers the `visual` tool, the global prompt policy,
+# and the `visual-explainer` runtime skill.
+- insert:
+    - id: dsh-visual-explainer
+      name: '@local/dsh-visual-explainer'
