@@ -1,8 +1,9 @@
 {
   "name": "@local/dsh-visual-explainer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Proactive SVG explanation cards for DeepSeek Harness chat: structured JSON specs rendered locally, plus an auto-prompt policy and the visual-explainer runtime skill. English, Russian and Chinese out of the box.",
   "main": "./index.js",
   "exports": {
@@ -23,7 +24,9 @@
     "icon.svg",
     "README.md",
     "README.ru.md",
-    "README.zh.md"
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "preview": "node bin/preview.mjs out dark ru"

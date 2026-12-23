@@ -26,7 +26,7 @@
 
 ### 方式二 — 从 Release ZIP 安装
 
-1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.3.0.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
+1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.3.1.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
 2. 在 DSH 中打开 **插件 → 添加插件**。
 3. 粘贴**解压后的文件夹路径**（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`），点击 **安装**。
 
@@ -119,8 +119,10 @@ bin/samples-i18n.mjs     英文和中文示例规格
 docs/screenshots/        示例卡片（en、ru、zh）
 icon.svg                 插件图标
 cordis.patch.yml         将插件插入配置
+CHANGELOG.md             版本历史
+LICENSE                  MIT 许可证
 ```
 
 ## 许可证
 
-尚未指定——如需再分发，请先添加 `LICENSE`。
+[MIT](LICENSE) © 2026 mortvyyded。许可证涵盖插件代码、技能和文档。

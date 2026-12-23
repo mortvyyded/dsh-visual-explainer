@@ -26,7 +26,7 @@ Requires DeepSeek Harness Desktop (tested on **0.3.0-rc.5**). No separate Node.j
 
 ### Option 2 — from a release ZIP
 
-1. Download `dsh-visual-explainer-0.3.0.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
+1. Download `dsh-visual-explainer-0.3.1.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
 2. In DSH open **Plugins → Add plugin**.
 3. Paste the **path to the extracted folder** (e.g. `C:\Users\Name\Downloads\dsh-visual-explainer`) and click **Install**.
 
@@ -119,8 +119,10 @@ bin/samples-i18n.mjs     English and Chinese sample specs
 docs/screenshots/        Example cards (en, ru, zh)
 icon.svg                 Plugin icon
 cordis.patch.yml         Plugin insertion into the profile
+CHANGELOG.md             Version history
+LICENSE                  MIT license
 ```
 
 ## License
 
-Not specified yet. Open an issue if you need a license for reuse.
+[MIT](LICENSE) © 2026 mortvyyded. The license covers the plugin code, skills, and documentation.

@@ -26,7 +26,7 @@
 
 ### Вариант 2 — из ZIP-архива релиза
 
-1. Скачай `dsh-visual-explainer-0.3.0.zip` со страницы Releases и распакуй — получится папка `dsh-visual-explainer`.
+1. Скачай `dsh-visual-explainer-0.3.1.zip` со страницы Releases и распакуй — получится папка `dsh-visual-explainer`.
 2. В DSH открой **Плагины → Добавить плагин**.
 3. Вставь **путь к распакованной папке** (например `C:\Users\Имя\Downloads\dsh-visual-explainer`) и нажми **Установить**.
 
@@ -119,8 +119,10 @@ bin/samples-i18n.mjs     Английские и китайские пример
 docs/screenshots/        Примеры карточек (en, ru, zh)
 icon.svg                 Иконка плагина
 cordis.patch.yml         Вставка плагина в профиль
+CHANGELOG.md             История версий
+LICENSE                  Лицензия MIT
 ```
 
 ## Лицензия
 
-Не указана — добавь `LICENSE` перед открытым распространением, если это важно.
+[MIT](LICENSE) © 2026 mortvyyded. Лицензия покрывает код плагина, скиллы и документацию.
