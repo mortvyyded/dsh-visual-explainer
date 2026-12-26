@@ -1,4 +1,4 @@
-﻿# Visual explainer — визуальные схемы в чате DSH
+# Visual explainer — визуальные схемы в чате DSH
 
 Инструмент `visual` превращает компактную JSON-спеку в аккуратную SVG-карточку шириной 780px, сохраняет её на диск и возвращает готовую Markdown-строку с картинкой. DSH показывает её прямо в ответе. Всё работает локально и офлайн, латиница, кириллица и китайский поддерживаются.
 
@@ -14,6 +14,12 @@
 | статус проекта, готовность, миграцию, чек-лист | `checklist` (+ прогресс и футер) | статусы и прогресс нагляднее текста |
 | метрики, KPI, бенчмарки, «было/стало» | `cards`, `bars` или `hero` | числа и динамика без таблиц |
 | таймлайн, фазы, дорожную карту, хронологию инцидента | `timeline` | даты и статусы вдоль оси |
+| матрицу критериев, характеристик или спецификаций | `table` | много ячеек остаётся читаемым |
+| матрицу решений или приоритизации 2×2 | `quadrant` | варианты попадают в понятный квадрант |
+| иерархию, декомпозицию, оргструктуру или структуру функций | `tree` | видно корень и ветви |
+| взаимодействие участников во времени | `sequence` | кто кого и в каком порядке вызывает |
+| итоговые счётчики и распределение или общую сумму | `scorecard` | KPI и доли в одной карточке |
+| график проекта с длительностями, пересечениями и вехами | `gantt` | полосы на общей оси |
 
 Пропускай визуал для коротких фактических ответов, простых определений, болтовни, а также если пользователь прямо просил без картинок. Не спрашивай разрешения — просто добавь схему, когда она помогает. Текст и схема должны совпадать: не выдумывай числа и связи, которых нет в ответе.
 
@@ -33,7 +39,7 @@ visual({
 
 ## Общие поля
 
-- `kind` — обязателен: `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare` (синонимы: `metric` → hero, `chart` → bars, `steps` → timeline, `diagram` → flow, `layers` → architecture).
+- `kind` — обязателен: `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare`, `table`, `quadrant`, `tree`, `sequence`, `scorecard`, `gantt` (синонимы: `metric` → hero, `chart` → bars, `steps`/`roadmap`/`schedule` → timeline, `diagram`/`process`/`pipeline` → flow, `layers`/`stack`/`components` → architecture, `comparison`/`vs`/`versus` → compare, `hierarchy`/`mindmap` → tree, `interaction` → sequence).
 - `title` — крупный заголовок (до 2 строк).
 - `subtitle` — подзаголовок, если нужен.
 - `caption` — сноска под картинкой (источник, оговорка).
@@ -43,7 +49,7 @@ visual({
 
 ## Алиасы и обязательный текст
 
-Инструмент принимает частые варианты именования: `label` ↔ `text`/`title`/`name`, `detail` ↔ `description`/`hint`/`note`, `status` ↔ `state` или булев `done` (`true` → `done`, `false` → `pending`), `tone` ↔ `color`; списки — `items`/`nodes`/`steps`/`entries`; связи — `links`/`edges`, `from`/`to` ↔ `source`/`target`; для `compare` можно `pros` и `cons`. Для `checklist` прогресс можно задать числом (`0.72`) или `{ "value": 72 }`.
+Инструмент принимает частые варианты именования: `label` ↔ `text`/`title`/`name`, `detail` ↔ `description`/`hint`/`note`, `status` ↔ `state` или булев `done` (`true` → `done`, `false` → `pending`), `tone` ↔ `color`; списки — `items`/`nodes`/`steps`/`entries`; связи — `links`/`edges`, `from`/`to` ↔ `source`/`target`; для `compare` можно `pros` и `cons`. Для `checklist` прогресс можно задать числом (`0.72`) или `{ "value": 72 }`. Для `table` колонки могут быть строками или `{ label, key }`, а строки — массивами, `{ cells: [...] }` или объектами с ключами по подписи/ключу колонки. Для `sequence` участники могут быть строками, а `from`/`to` принимают подпись или индекс с 1. Для `gantt` вместо `end` работает `duration`, а `marker` может быть просто числом.
 
 Но у каждого пункта обязан быть текст: если модель передала объект без подходящего текстового поля (например `{ "foo": 1 }`), инструмент вернёт ошибку с номером элемента и списком переданных ключей. Исправь ключи по схеме ниже и вызови `visual` ещё раз — пустые карточки не рисуются.
 
@@ -170,7 +176,7 @@ visual({
     { "title": "МОДЕЛЬ", "items": [{ "id": "spec", "label": "JSON-спека", "detail": "тип, данные, подписи", "status": "info" }] },
     { "title": "ПЛАГИН DSH", "items": [
       { "id": "tool", "label": "Инструмент visual", "detail": "валидация и выбор темы", "status": "info" },
-      { "id": "kit", "label": "SVG-кит", "detail": "8 типов визуалов", "status": "success" },
+      { "id": "kit", "label": "SVG-кит", "detail": "14 типов визуалов", "status": "success" },
       { "id": "store", "label": "Хранилище", "detail": "~/.dsh/visuals/*.svg", "status": "success" }
     ] },
     { "title": "ЧАТ", "items": [{ "id": "md", "label": "Markdown-картинка", "detail": "![...](<file.svg>)", "status": "success" }] }
@@ -212,6 +218,135 @@ visual({
       ]
     }
   ]
+}
+```
+
+### table — матрица критериев или характеристик
+
+Поля: `columns[]` — строки или `{ label, key?, align?: "left" | "center" | "right", tone? }`; `rows[]` — массивы ячеек, `{ cells: [...] }` или объекты с ключами по подписи/ключу колонки. Ячейка — строка, число, булево (`true` → плюс, `false` → минус) или `{ text?, label?, value?, mark?: "plus" | "minus", tone? }`. Первая колонка выделяется жирным, числовые колонки выравниваются вправо, колонки только с иконками — по центру. Оптимально 3–5 колонок и до 8 строк; длинные ячейки переносятся.
+
+```json
+{
+  "kind": "table",
+  "title": "Варианты хранилища",
+  "columns": ["Критерий", "PostgreSQL", "MongoDB"],
+  "rows": [
+    ["Транзакции", { "text": "Да", "mark": "plus", "tone": "success" }, { "text": "Да", "mark": "plus", "tone": "success" }],
+    ["Полнотекстовый поиск", { "text": "Встроенный, GIN", "tone": "success" }, { "text": "Свой ранжировщик", "tone": "warning" }],
+    ["Масштабирование", { "text": "Сложнее", "mark": "minus", "tone": "warning" }, "Из коробки"],
+    ["Эксплуатация", "Средняя", { "text": "Высокая", "tone": "warning" }]
+  ],
+  "caption": "PostgreSQL — выбор по умолчанию; MongoDB уместна при документной модели."
+}
+```
+
+### quadrant — матрица решений 2×2
+
+Поля: `quadrants[]` — ровно 4 элемента в порядке «верх-лево, верх-право, низ-лево, низ-право» (или объект с `topLeft`/`topRight`/`bottomLeft`/`bottomRight`), каждый `{ title, detail?, points?: string[], tone? }`; `xAxis?` — `{ left, right }`; `yAxis?` — `{ top, bottom }`. `points` — короткие строки-пункты.
+
+```json
+{
+  "kind": "quadrant",
+  "title": "Приоритеты",
+  "subtitle": "Что делать в следующем спринте",
+  "xAxis": { "left": "Мало усилий", "right": "Много усилий" },
+  "yAxis": { "top": "Высокий эффект", "bottom": "Низкий эффект" },
+  "quadrants": [
+    { "title": "Быстрые победы", "detail": "Делать сразу", "tone": "success", "points": ["Кэш заголовков", "Исправить N+1"] },
+    { "title": "Крупные проекты", "detail": "Планировать", "tone": "info", "points": ["Шардирование БД"] },
+    { "title": "Заполнители", "detail": "Если останется время", "tone": "neutral", "points": ["Автоформатирование"] },
+    { "title": "Ловушки", "detail": "Отказаться", "tone": "danger", "points": ["Ручной деплой", "Самописная очередь"] }
+  ]
+}
+```
+
+### tree — иерархия или декомпозиция
+
+Поля: `root` — строка или `{ label, detail?, tone? }`; `branches[]` — 1–4 элемента, каждый строка или `{ label, detail?, tone?, children? }`; у ветви до 6 детей, каждый — строка или `{ label, detail?, children? }`. Более глубокие уровни сворачиваются в `detail` листа через `·`. Корень сверху, ветви идут слева направо.
+
+```json
+{
+  "kind": "tree",
+  "title": "Структура платформы",
+  "root": { "label": "Платформа", "detail": "Единая точка входа", "tone": "info" },
+  "branches": [
+    { "label": "Клиенты", "tone": "info", "children": ["Веб-приложение", { "label": "Мобильное", "detail": "iOS / Android" }, "Публичное API"] },
+    { "label": "Сервисы", "tone": "success", "children": ["Авторизация", { "label": "Заказы", "detail": "Статусы" }, "Платежи", "Уведомления"] },
+    { "label": "Данные", "tone": "warning", "children": ["PostgreSQL", "Redis", "S3"] }
+  ]
+}
+```
+
+### sequence — участники и упорядоченные сообщения
+
+Поля: `participants[]` — 2–5 строк или `{ id?, label, detail?, tone? }`; `messages[]` — `{ from, to, label, detail?, dashed? }` в хронологическом порядке. `from`/`to` принимают `id`, подпись или индекс с 1; `from === to` рисует петлю к себе; `dashed: true` (или `style: "reply"`) рисует обратную стрелку. Сообщений — до ~10, подписи короткие.
+
+```json
+{
+  "kind": "sequence",
+  "title": "Оформление заказа",
+  "participants": [
+    { "id": "user", "label": "Клиент", "tone": "info" },
+    { "id": "api", "label": "API-шлюз", "tone": "success" },
+    { "id": "order", "label": "Сервис заказов" },
+    { "id": "pay", "label": "Платёжный шлюз", "tone": "warning" }
+  ],
+  "messages": [
+    { "from": "user", "to": "api", "label": "POST /orders", "detail": "товар и адрес" },
+    { "from": "api", "to": "order", "label": "Создать заказ" },
+    { "from": "order", "to": "api", "label": "Черновик заказа", "dashed": true },
+    { "from": "api", "to": "pay", "label": "Запросить платёж" },
+    { "from": "pay", "to": "api", "label": "Подтверждено", "dashed": true },
+    { "from": "api", "to": "user", "label": "201 Created", "dashed": true }
+  ]
+}
+```
+
+### scorecard — ключевые метрики и распределение
+
+Поля: `items[]` — до 4 элементов `{ label, value, hint?, tone? }`; `segments[]` — `{ label, value (число), tone?, text? }`, рисуются пропорциональной полосой с легендой (значение и процент); `footer?` — `{ left?, badge?, tone? }` или строка. Нужен хотя бы один из `items` / `segments`. Подходит для результатов аудита, итогов тестов, бюджета или распределения времени.
+
+```json
+{
+  "kind": "scorecard",
+  "title": "Результаты аудита",
+  "subtitle": "Независимая проверка",
+  "items": [
+    { "label": "Критические", "value": "1", "hint": "P0", "tone": "danger" },
+    { "label": "Существенные", "value": "5", "hint": "P1", "tone": "warning" },
+    { "label": "Некритические", "value": "6", "hint": "P2", "tone": "info" },
+    { "label": "Улучшения", "value": "1", "hint": "P3", "tone": "neutral" }
+  ],
+  "segments": [
+    { "label": "Критические", "value": 1, "tone": "danger" },
+    { "label": "Существенные", "value": 5, "tone": "warning" },
+    { "label": "Некритические", "value": 6, "tone": "info" },
+    { "label": "Улучшения", "value": 1, "tone": "neutral" }
+  ],
+  "footer": { "left": "Проверки: 239 / 241", "badge": "Успешность 99,17%", "tone": "success" },
+  "caption": "Высокий процент прохождения не отменяет дефектов в непокрытых сценариях."
+}
+```
+
+### gantt — график с длительностями
+
+Поля: `items[]` — `{ label, start, end? | duration?, detail?, tone? }`; `start`/`end`/`duration` — числа в одной единице (`start === end` рисует веху); `unit?` — суффикс оси, например `"нед."` или `"дн."`; `min?`/`max?` — необязательные границы оси; `marker?` — число или `{ at, label?, tone? }`. Даты не парсятся: переведи их в номера дней/недель или используй `timeline` для дат и статусов без длительностей.
+
+```json
+{
+  "kind": "gantt",
+  "title": "План релиза 1.5",
+  "subtitle": "Недели от старта",
+  "unit": "нед.",
+  "items": [
+    { "label": "Аудит и требования", "start": 0, "end": 2, "detail": "2 недели", "tone": "info" },
+    { "label": "Архитектура", "start": 1.5, "end": 4, "tone": "info" },
+    { "label": "Разработка ядра", "start": 3.5, "end": 9, "tone": "success" },
+    { "label": "Интеграция", "start": 8, "end": 11, "tone": "warning" },
+    { "label": "Приёмка", "start": 13, "end": 14, "tone": "success" }
+  ],
+  "marker": { "at": 12.5, "label": "Код-фриз", "tone": "danger" },
+  "caption": "Даты ориентировочные; код-фриз за 1,5 недели до приёмки."
 }
 ```
 

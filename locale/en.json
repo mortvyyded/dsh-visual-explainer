@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Visual explainer",
-    "description": "Adds the visual tool, a profile-wide prompt policy, and the visual-explainer skill, so the model proactively inserts SVG explanation cards (flows, architecture, comparisons, checklists, metrics, timelines) into chat replies. Diagrams render offline in the DSH theme and are stored in ~/.dsh/visuals. The policy is a model instruction, so short replies may omit a visual."
+    "description": "Adds the visual tool, a profile-wide prompt policy, and the visual-explainer skill, so the model proactively inserts SVG explanation cards (flows, architecture, comparisons, checklists, metrics, timelines, tables, 2×2 matrices, trees, sequence diagrams, scorecards, Gantt schedules) into chat replies. Diagrams render offline in the DSH theme and are stored in ~/.dsh/visuals. The policy is a model instruction, so short replies may omit a visual."
   }
 }

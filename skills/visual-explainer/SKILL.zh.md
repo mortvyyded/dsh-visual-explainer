@@ -14,6 +14,12 @@
 | 项目状态、就绪度、迁移、清单 | `checklist`（+ 进度和页脚） | 状态和进度比文字更直观 |
 | 指标、KPI、基准测试、之前/之后 | `cards`、`bars` 或 `hero` | 不用表格也能看数字和趋势 |
 | 时间线、阶段、路线图、事故时间线 | `timeline` | 日期和状态沿轴排列 |
+| 标准、特性或规格矩阵 | `table` | 大量单元格依然清晰可读 |
+| 2×2 决策或优先级矩阵 | `quadrant` | 方案落入明确的象限 |
+| 层级、拆解、组织或功能结构 | `tree` | 根节点与分支一目了然 |
+| 参与者按时间顺序的交互 | `sequence` | 谁在何时调用谁 |
+| 关键计数加分布或总计 | `scorecard` | KPI 与占比集中在一张卡片 |
+| 带工期、重叠与里程碑的项目计划 | `gantt` | 同一时间轴上的条形 |
 
 简短的事实性回答、简单定义、闲聊，或用户明确要求不要图片时，不要画图。不要征求许可——有帮助时直接加上图示。图示和文字必须一致：不要编造回复中没有的数字或关系。
 
@@ -33,7 +39,7 @@ visual({
 
 ## 通用字段
 
-- `kind` — 必填：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`（别名：`metric` → hero，`chart` → bars，`steps` → timeline，`diagram` → flow，`layers` → architecture）。
+- `kind` — 必填：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`、`table`、`quadrant`、`tree`、`sequence`、`scorecard`、`gantt`（别名：`metric` → hero，`chart` → bars，`steps`/`roadmap`/`schedule` → timeline，`diagram`/`process`/`pipeline` → flow，`layers`/`stack`/`components` → architecture，`comparison`/`vs`/`versus` → compare，`hierarchy`/`mindmap` → tree，`interaction` → sequence）。
 - `title` — 大标题（最多 2 行）。
 - `subtitle` — 可选副标题。
 - `caption` — 图片下方的脚注（来源、说明）。
@@ -43,7 +49,7 @@ visual({
 
 ## 别名与必需的文本
 
-工具接受常见的字段别名：`label` ↔ `text`/`title`/`name`，`detail` ↔ `description`/`hint`/`note`，`status` ↔ `state` 或布尔值 `done`（`true` → `done`，`false` → `pending`），`tone` ↔ `color`；列表 — `items`/`nodes`/`steps`/`entries`；连线 — `links`/`edges`，`from`/`to` ↔ `source`/`target`；`compare` 可以使用 `pros` 和 `cons`。`checklist` 的进度可以是数字（`0.72`）或 `{ "value": 72 }`。
+工具接受常见的字段别名：`label` ↔ `text`/`title`/`name`，`detail` ↔ `description`/`hint`/`note`，`status` ↔ `state` 或布尔值 `done`（`true` → `done`，`false` → `pending`），`tone` ↔ `color`；列表 — `items`/`nodes`/`steps`/`entries`；连线 — `links`/`edges`，`from`/`to` ↔ `source`/`target`；`compare` 可以使用 `pros` 和 `cons`。`checklist` 的进度可以是数字（`0.72`）或 `{ "value": 72 }`。对 `table`，`columns` 可以是字符串或 `{ label, key }`，`rows` 可以是数组、`{ cells: [...] }` 或按列标签/键取值的对象。对 `sequence`，`participants` 可以是字符串，`from`/`to` 支持标签或从 1 开始的索引。对 `gantt`，可用 `duration` 代替 `end`，`marker` 可以直接是数字。
 
 但每一项都必须有文本：如果模型传入的对象没有合适的文本字段（例如 `{ "foo": 1 }`），工具会报错，指出元素序号和收到的键名。按下面的模式修正键名后再次调用 `visual` —— 空白卡片不会被画出来。
 
@@ -170,7 +176,7 @@ visual({
     { "title": "模型", "items": [{ "id": "spec", "label": "JSON 规格", "detail": "类型、数据、标签", "status": "info" }] },
     { "title": "DSH 插件", "items": [
       { "id": "tool", "label": "visual 工具", "detail": "校验与主题选择", "status": "info" },
-      { "id": "kit", "label": "SVG 工具包", "detail": "8 种可视化", "status": "success" },
+      { "id": "kit", "label": "SVG 工具包", "detail": "14 种可视化", "status": "success" },
       { "id": "store", "label": "存储", "detail": "~/.dsh/visuals/*.svg", "status": "success" }
     ] },
     { "title": "聊天", "items": [{ "id": "md", "label": "Markdown 图片", "detail": "![...](<file.svg>)", "status": "success" }] }
@@ -212,6 +218,135 @@ visual({
       ]
     }
   ]
+}
+```
+
+### table — 标准或特性矩阵
+
+字段：`columns[]` — 字符串或 `{ label, key?, align?: "left" | "center" | "right", tone? }`；`rows[]` — 单元格数组、`{ cells: [...] }`，或按列标签/键取值的对象。单元格可以是字符串、数字、布尔值（true → 加号，false → 减号），或 `{ text?, label?, value?, mark?: "plus" | "minus", tone? }`。第一列加粗，数值列右对齐，仅图标列居中。建议 3–5 列、最多 8 行；长单元格自动换行。
+
+```json
+{
+  "kind": "table",
+  "title": "存储方案对比",
+  "columns": ["标准", "PostgreSQL", "MongoDB"],
+  "rows": [
+    ["事务", { "text": "是", "mark": "plus", "tone": "success" }, { "text": "是", "mark": "plus", "tone": "success" }],
+    ["全文搜索", { "text": "内置 GIN", "tone": "success" }, { "text": "自有排序器", "tone": "warning" }],
+    ["水平扩展", { "text": "较难", "mark": "minus", "tone": "warning" }, "开箱即用"],
+    ["运维复杂度", "中等", { "text": "较高", "tone": "warning" }]
+  ],
+  "caption": "PostgreSQL 是默认选择；MongoDB 更适合文档模型。"
+}
+```
+
+### quadrant — 2×2 决策矩阵
+
+字段：`quadrants[]` — 恰好 4 项，按左上、右上、左下、右下顺序（或使用 `topLeft`/`topRight`/`bottomLeft`/`bottomRight` 对象），每项 `{ title, detail?, points?: string[], tone? }`；`xAxis?` — `{ left, right }`；`yAxis?` — `{ top, bottom }`。`points` 是简短字符串数组。
+
+```json
+{
+  "kind": "quadrant",
+  "title": "优先级矩阵",
+  "subtitle": "下个迭代做什么",
+  "xAxis": { "left": "投入少", "right": "投入多" },
+  "yAxis": { "top": "收益高", "bottom": "收益低" },
+  "quadrants": [
+    { "title": "速赢", "detail": "立即做", "tone": "success", "points": ["缓存响应头", "修复 N+1"] },
+    { "title": "大项目", "detail": "规划", "tone": "info", "points": ["数据库分片"] },
+    { "title": "补充项", "detail": "有余力再做", "tone": "neutral", "points": ["自动格式化"] },
+    { "title": "陷阱", "detail": "放弃", "tone": "danger", "points": ["手工部署", "自研队列"] }
+  ]
+}
+```
+
+### tree — 层级或拆解结构
+
+字段：`root` — 字符串或 `{ label, detail?, tone? }`；`branches[]` — 1–4 项，每项为字符串或 `{ label, detail?, tone?, children? }`；每个分支最多 6 个子项，每项为字符串或 `{ label, detail?, children? }`。更深层级会合并进叶子的 `detail`（用 `·` 连接）。根节点在上，分支从左到右排列。
+
+```json
+{
+  "kind": "tree",
+  "title": "平台结构",
+  "root": { "label": "平台", "detail": "统一入口", "tone": "info" },
+  "branches": [
+    { "label": "客户端", "tone": "info", "children": ["Web 应用", { "label": "移动端", "detail": "iOS / Android" }, "公共 API"] },
+    { "label": "服务", "tone": "success", "children": ["认证", { "label": "订单", "detail": "状态" }, "支付", "通知"] },
+    { "label": "数据", "tone": "warning", "children": ["PostgreSQL", "Redis", "S3"] }
+  ]
+}
+```
+
+### sequence — 参与者与按序消息
+
+字段：`participants[]` — 2–5 个字符串或 `{ id?, label, detail?, tone? }`；`messages[]` — `{ from, to, label, detail?, dashed? }`，按时间顺序。`from`/`to` 支持 `id`、标签或从 1 开始的索引；`from === to` 画自消息；`dashed: true`（或 `style: "reply"`）画返回箭头。消息控制在约 10 条以内，标签要短。
+
+```json
+{
+  "kind": "sequence",
+  "title": "下单流程",
+  "participants": [
+    { "id": "user", "label": "客户端", "tone": "info" },
+    { "id": "api", "label": "API 网关", "tone": "success" },
+    { "id": "order", "label": "订单服务" },
+    { "id": "pay", "label": "支付网关", "tone": "warning" }
+  ],
+  "messages": [
+    { "from": "user", "to": "api", "label": "POST /orders", "detail": "商品与地址" },
+    { "from": "api", "to": "order", "label": "创建订单" },
+    { "from": "order", "to": "api", "label": "订单草稿", "dashed": true },
+    { "from": "api", "to": "pay", "label": "请求支付" },
+    { "from": "pay", "to": "api", "label": "已确认", "dashed": true },
+    { "from": "api", "to": "user", "label": "201 Created", "dashed": true }
+  ]
+}
+```
+
+### scorecard — 关键指标与分布
+
+字段：`items[]` — 最多 4 个 `{ label, value, hint?, tone? }`；`segments[]` — `{ label, value (数字), tone?, text? }`，绘制为比例条和图例（数值与百分比）；`footer?` — `{ left?, badge?, tone? }` 或字符串。至少提供 `items` 或 `segments` 之一。适合审计结果、测试汇总、预算或时间分布。
+
+```json
+{
+  "kind": "scorecard",
+  "title": "审计结果",
+  "subtitle": "独立评审",
+  "items": [
+    { "label": "严重", "value": "1", "hint": "P0", "tone": "danger" },
+    { "label": "重要", "value": "5", "hint": "P1", "tone": "warning" },
+    { "label": "一般", "value": "6", "hint": "P2", "tone": "info" },
+    { "label": "改进", "value": "1", "hint": "P3", "tone": "neutral" }
+  ],
+  "segments": [
+    { "label": "严重", "value": 1, "tone": "danger" },
+    { "label": "重要", "value": 5, "tone": "warning" },
+    { "label": "一般", "value": 6, "tone": "info" },
+    { "label": "改进", "value": 1, "tone": "neutral" }
+  ],
+  "footer": { "left": "检查：239 / 241", "badge": "通过率 99.17%", "tone": "success" },
+  "caption": "高通过率不能抵消未覆盖场景中的缺陷。"
+}
+```
+
+### gantt — 带工期的计划图
+
+字段：`items[]` — `{ label, start, end? | duration?, detail?, tone? }`；`start`/`end`/`duration` 是同一单位的数字（`start === end` 画里程碑）；`unit?` — 轴后缀，如 `"周"` 或 `"天"`；`min?`/`max?` — 可选轴边界；`marker?` — 数字或 `{ at, label?, tone? }`。不解析日期：请把日期换算成天/周数字，或用 `timeline` 表示日期与状态。
+
+```json
+{
+  "kind": "gantt",
+  "title": "1.5 版本计划",
+  "subtitle": "从开始算起的周数",
+  "unit": "周",
+  "items": [
+    { "label": "审计与需求", "start": 0, "end": 2, "detail": "2 周", "tone": "info" },
+    { "label": "架构", "start": 1.5, "end": 4, "tone": "info" },
+    { "label": "核心开发", "start": 3.5, "end": 9, "tone": "success" },
+    { "label": "集成", "start": 8, "end": 11, "tone": "warning" },
+    { "label": "验收", "start": 13, "end": 14, "tone": "success" }
+  ],
+  "marker": { "at": 12.5, "label": "代码冻结", "tone": "danger" },
+  "caption": "日期为估算值；验收前 1.5 周代码冻结。"
 }
 ```
 

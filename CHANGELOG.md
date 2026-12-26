@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.0] — 2026-12-26
+
+### Added
+
+- Six new visual kinds in `lib/kit.js` (14 total):
+  - `table` — rows × columns matrix with tones and ✓/✗ marks, wrapping cells and object-row aliases.
+  - `quadrant` — 2×2 decision matrix with optional axis labels.
+  - `tree` — root → branches → leaves hierarchy (deeper levels flattened into leaf details).
+  - `sequence` — participants and ordered messages with dashed replies and self-messages.
+  - `scorecard` — up to four key metrics plus a proportional segment bar with legend.
+  - `gantt` — project stages on a numeric axis with milestones and optional marker lines.
+- Skill reference sections with field descriptions and JSON examples for all six kinds in `SKILL.md`, `SKILL.ru.md` and `SKILL.zh.md`.
+- Localized preview samples for all six kinds (ru/en/zh) and matching screenshots in `docs/screenshots/{en,ru,zh}/`.
+- Prompt-policy triggers and tool/spec descriptions covering the new explanation patterns; locale descriptions updated.
+
+### Changed
+
+- Layout rules for the new kinds: first table column emphasized, numeric columns right-aligned, mark-only columns centered; long text wraps.
+- `footnote` is accepted as an outer caption for all kinds except `hero` (where it stays inside the card).
+- README (en/ru/zh) documents 14 kinds and the new release ZIP; version bumped to 0.4.0.
+
 ## [0.3.1] — 2026-12-23
 
 ### Added

@@ -14,6 +14,12 @@ Add one visual (at most two for different topics) when the reply explains:
 | project status, readiness, migration, a checklist | `checklist` (+ progress and footer) | statuses and progress are clearer than text |
 | metrics, KPI, benchmarks, before/after | `cards`, `bars` or `hero` | numbers and dynamics without tables |
 | a timeline, phases, roadmap, incident chronology | `timeline` | dates and statuses along an axis |
+| a criteria, feature or specification matrix | `table` | many cells stay readable |
+| a 2×2 decision or prioritisation matrix | `quadrant` | options land in a clear quadrant |
+| a hierarchy, breakdown, org or feature structure | `tree` | the root and branches are visible |
+| interactions between participants in time order | `sequence` | who calls whom, and in what order |
+| headline counts plus a distribution or total | `scorecard` | KPIs and shares in one card |
+| a project schedule with durations, overlaps, milestones | `gantt` | bars on a shared axis |
 
 Skip the visual for short factual answers, simple definitions, small talk, or when the user explicitly asked for no images. Don't ask permission — just add the diagram when it helps. The text and the diagram must match: never invent numbers or relations that aren't in the reply.
 
@@ -33,7 +39,7 @@ Alternative: ready-made SVG — `visual({ svg: "<svg ...>...</svg>" })`. Use it 
 
 ## Common fields
 
-- `kind` — required: `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare` (aliases: `metric` → hero, `chart` → bars, `steps` → timeline, `diagram` → flow, `layers` → architecture).
+- `kind` — required: `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare`, `table`, `quadrant`, `tree`, `sequence`, `scorecard`, `gantt` (aliases: `metric` → hero, `chart` → bars, `steps`/`roadmap`/`schedule` → timeline, `diagram`/`process`/`pipeline` → flow, `layers`/`stack`/`components` → architecture, `comparison`/`vs`/`versus` → compare, `hierarchy`/`mindmap` → tree, `interaction` → sequence).
 - `title` — large heading (up to 2 lines).
 - `subtitle` — optional subheading.
 - `caption` — footnote below the image (source, caveat).
@@ -43,7 +49,7 @@ Alternative: ready-made SVG — `visual({ svg: "<svg ...>...</svg>" })`. Use it 
 
 ## Aliases and required text
 
-The tool accepts common naming variants: `label` ↔ `text`/`title`/`name`, `detail` ↔ `description`/`hint`/`note`, `status` ↔ `state` or a boolean `done` (`true` → `done`, `false` → `pending`), `tone` ↔ `color`; lists — `items`/`nodes`/`steps`/`entries`; links — `links`/`edges`, `from`/`to` ↔ `source`/`target`; for `compare` you can use `pros` and `cons`. For `checklist`, progress can be a number (`0.72`) or `{ "value": 72 }`.
+The tool accepts common naming variants: `label` ↔ `text`/`title`/`name`, `detail` ↔ `description`/`hint`/`note`, `status` ↔ `state` or a boolean `done` (`true` → `done`, `false` → `pending`), `tone` ↔ `color`; lists — `items`/`nodes`/`steps`/`entries`; links — `links`/`edges`, `from`/`to` ↔ `source`/`target`; for `compare` you can use `pros` and `cons`. For `checklist`, progress can be a number (`0.72`) or `{ "value": 72 }`. For `table`, `columns` can be strings or `{ label, key }`, and `rows` can be arrays, `{ cells: [...] }` or objects keyed by column label/key. For `sequence`, `participants` may be strings and `from`/`to` accept a label or 1-based index. For `gantt`, `duration` works instead of `end`, and `marker` can be a bare number.
 
 But every item must have text: if the model passes an object with no suitable text field (e.g. `{ "foo": 1 }`), the tool returns an error with the item number and the list of keys it received. Fix the keys using the schema below and call `visual` again — empty cards are never drawn.
 
@@ -170,7 +176,7 @@ Fields: `columns[] { title, tone?, items[] { id?, label, detail?, status? } }`, 
     { "title": "MODEL", "items": [{ "id": "spec", "label": "JSON spec", "detail": "kind, data, labels", "status": "info" }] },
     { "title": "DSH PLUGIN", "items": [
       { "id": "tool", "label": "visual tool", "detail": "validation and theme selection", "status": "info" },
-      { "id": "kit", "label": "SVG kit", "detail": "8 visual kinds", "status": "success" },
+      { "id": "kit", "label": "SVG kit", "detail": "14 visual kinds", "status": "success" },
       { "id": "store", "label": "Storage", "detail": "~/.dsh/visuals/*.svg", "status": "success" }
     ] },
     { "title": "CHAT", "items": [{ "id": "md", "label": "Markdown image", "detail": "![...](<file.svg>)", "status": "success" }] }
@@ -212,6 +218,135 @@ Fields: `options[] { title, subtitle?, tone?, mark?, points[] }`, `columns?` (1.
       ]
     }
   ]
+}
+```
+
+### table — a criteria or feature matrix
+
+Fields: `columns[]` — strings or `{ label, key?, align?: "left" | "center" | "right", tone? }`; `rows[]` — arrays of cells, `{ cells: [...] }`, or objects keyed by column label/key. A cell is a string, number, boolean (true → plus, false → minus), or `{ text?, label?, value?, mark?: "plus" | "minus", tone? }`. The first column is bold, numeric columns align right, mark-only columns center. Keep it to 3–5 columns and up to 8 rows; long cells wrap.
+
+```json
+{
+  "kind": "table",
+  "title": "Storage options",
+  "columns": ["Criterion", "PostgreSQL", "MongoDB"],
+  "rows": [
+    ["Transactions", { "text": "Yes", "mark": "plus", "tone": "success" }, { "text": "Yes", "mark": "plus", "tone": "success" }],
+    ["Full-text search", { "text": "Built-in, GIN", "tone": "success" }, { "text": "Own ranker", "tone": "warning" }],
+    ["Scaling", { "text": "Harder", "mark": "minus", "tone": "warning" }, "Built in"],
+    ["Operations", "Medium", { "text": "High", "tone": "warning" }]
+  ],
+  "caption": "PostgreSQL is the default choice; MongoDB fits a document model."
+}
+```
+
+### quadrant — a 2×2 decision matrix
+
+Fields: `quadrants[]` — exactly 4 items in the order top-left, top-right, bottom-left, bottom-right (or an object with `topLeft`/`topRight`/`bottomLeft`/`bottomRight`), each `{ title, detail?, points?: string[], tone? }`; `xAxis?` — `{ left, right }`; `yAxis?` — `{ top, bottom }`. `points` are short bullet strings.
+
+```json
+{
+  "kind": "quadrant",
+  "title": "Priorities",
+  "subtitle": "What to do next sprint",
+  "xAxis": { "left": "Low effort", "right": "High effort" },
+  "yAxis": { "top": "High impact", "bottom": "Low impact" },
+  "quadrants": [
+    { "title": "Quick wins", "detail": "Do now", "tone": "success", "points": ["Header cache", "Fix N+1"] },
+    { "title": "Big projects", "detail": "Plan", "tone": "info", "points": ["DB sharding"] },
+    { "title": "Fill-ins", "detail": "If time permits", "tone": "neutral", "points": ["Auto-formatting"] },
+    { "title": "Traps", "detail": "Drop", "tone": "danger", "points": ["Manual deploy", "Home-made queue"] }
+  ]
+}
+```
+
+### tree — a hierarchy or breakdown
+
+Fields: `root` — a string or `{ label, detail?, tone? }`; `branches[]` — 1–4 items, each a string or `{ label, detail?, tone?, children? }`; up to 6 children per branch, each a string or `{ label, detail?, children? }`. Deeper levels are flattened into the leaf's `detail` (joined with `·`). The root sits on top and branches flow left to right.
+
+```json
+{
+  "kind": "tree",
+  "title": "Platform structure",
+  "root": { "label": "Platform", "detail": "Single entry point", "tone": "info" },
+  "branches": [
+    { "label": "Clients", "tone": "info", "children": ["Web app", { "label": "Mobile", "detail": "iOS / Android" }, "Public API"] },
+    { "label": "Services", "tone": "success", "children": ["Auth", { "label": "Orders", "detail": "Statuses" }, "Payments", "Notifications"] },
+    { "label": "Data", "tone": "warning", "children": ["PostgreSQL", "Redis", "S3"] }
+  ]
+}
+```
+
+### sequence — participants and ordered messages
+
+Fields: `participants[]` — 2–5 strings or `{ id?, label, detail?, tone? }`; `messages[]` — `{ from, to, label, detail?, dashed? }` in time order. `from`/`to` accept an `id`, a label, or a 1-based index; `from === to` draws a self-message; `dashed: true` (or `style: "reply"`) draws a return arrow. Keep messages short and at most ~10.
+
+```json
+{
+  "kind": "sequence",
+  "title": "Order checkout",
+  "participants": [
+    { "id": "user", "label": "Client", "tone": "info" },
+    { "id": "api", "label": "API gateway", "tone": "success" },
+    { "id": "order", "label": "Order service" },
+    { "id": "pay", "label": "Payment gateway", "tone": "warning" }
+  ],
+  "messages": [
+    { "from": "user", "to": "api", "label": "POST /orders", "detail": "item and address" },
+    { "from": "api", "to": "order", "label": "Create order" },
+    { "from": "order", "to": "api", "label": "Order draft", "dashed": true },
+    { "from": "api", "to": "pay", "label": "Request payment" },
+    { "from": "pay", "to": "api", "label": "Confirmed", "dashed": true },
+    { "from": "api", "to": "user", "label": "201 Created", "dashed": true }
+  ]
+}
+```
+
+### scorecard — headline metrics and distribution
+
+Fields: `items[]` — up to 4 `{ label, value, hint?, tone? }`; `segments[]` — `{ label, value (number), tone?, text? }`, drawn as a proportional bar with a legend (value and percent); `footer?` — `{ left?, badge?, tone? }` or a string. Provide at least one of `items` / `segments`. Use for audit results, test totals, budget or time breakdowns.
+
+```json
+{
+  "kind": "scorecard",
+  "title": "Audit results",
+  "subtitle": "Independent review",
+  "items": [
+    { "label": "Critical", "value": "1", "hint": "P0", "tone": "danger" },
+    { "label": "Major", "value": "5", "hint": "P1", "tone": "warning" },
+    { "label": "Minor", "value": "6", "hint": "P2", "tone": "info" },
+    { "label": "Improvements", "value": "1", "hint": "P3", "tone": "neutral" }
+  ],
+  "segments": [
+    { "label": "Critical", "value": 1, "tone": "danger" },
+    { "label": "Major", "value": 5, "tone": "warning" },
+    { "label": "Minor", "value": 6, "tone": "info" },
+    { "label": "Improvements", "value": 1, "tone": "neutral" }
+  ],
+  "footer": { "left": "Checks: 239 / 241", "badge": "Pass rate 99.17%", "tone": "success" },
+  "caption": "A high pass rate does not cancel defects in uncovered scenarios."
+}
+```
+
+### gantt — a schedule with durations
+
+Fields: `items[]` — `{ label, start, end? | duration?, detail?, tone? }`; `start`/`end`/`duration` are numbers in one unit (`start === end` draws a milestone); `unit?` — axis suffix such as `"wk"` or `"days"`; `min?`/`max?` — optional axis bounds; `marker?` — a number or `{ at, label?, tone? }`. Dates are not parsed: convert them to day/week numbers, or use `timeline` for dates and statuses without durations.
+
+```json
+{
+  "kind": "gantt",
+  "title": "Release 1.5 plan",
+  "subtitle": "Weeks from the start",
+  "unit": "wk",
+  "items": [
+    { "label": "Audit and requirements", "start": 0, "end": 2, "detail": "2 weeks", "tone": "info" },
+    { "label": "Architecture", "start": 1.5, "end": 4, "tone": "info" },
+    { "label": "Core development", "start": 3.5, "end": 9, "tone": "success" },
+    { "label": "Integration", "start": 8, "end": 11, "tone": "warning" },
+    { "label": "Acceptance", "start": 13, "end": 14, "tone": "success" }
+  ],
+  "marker": { "at": 12.5, "label": "Code freeze", "tone": "danger" },
+  "caption": "Dates are indicative; code freezes 1.5 weeks before acceptance."
 }
 ```
 

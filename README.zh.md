@@ -2,7 +2,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文**
 
-为 **DeepSeek Harness** 提供主动式可视化解释：当图示能让解释更清晰时，模型会在回复中自行插入 SVG 卡片——流程图、架构图、对比、清单、指标和时间线。全部本地离线运行，零运行时依赖。英文、俄文和中文开箱可用，卡片主题（深色/浅色）自动跟随当前 DSH 主题。
+为 **DeepSeek Harness** 提供主动式可视化解释：当图示能让解释更清晰时，模型会在回复中自行插入 SVG 卡片——流程图、架构图、对比、清单、指标、时间线、矩阵、层级结构、交互时序、审计评分卡和项目计划。全部本地离线运行，零运行时依赖。英文、俄文和中文开箱可用，卡片主题（深色/浅色）自动跟随当前 DSH 主题。
 
 ![示例：指标卡片](docs/screenshots/zh/cards.png)
 
@@ -13,6 +13,20 @@
 | 流程 | 架构 |
 | --- | --- |
 | ![示例：流程图](docs/screenshots/zh/flow.png) | ![示例：架构图](docs/screenshots/zh/architecture.png) |
+
+0.4.0 新增六种类型：
+
+| 矩阵表格 | 2×2 优先级 |
+| --- | --- |
+| ![示例：表格](docs/screenshots/zh/table.png) | ![示例：象限](docs/screenshots/zh/quadrant.png) |
+
+| 层级结构 | 交互时序 |
+| --- | --- |
+| ![示例：树](docs/screenshots/zh/tree.png) | ![示例：时序图](docs/screenshots/zh/sequence.png) |
+
+| 评分卡 | 项目计划（甘特图） |
+| --- | --- |
+| ![示例：评分卡](docs/screenshots/zh/scorecard.png) | ![示例：甘特图](docs/screenshots/zh/gantt.png) |
 
 ## 安装
 
@@ -26,7 +40,7 @@
 
 ### 方式二 — 从 Release ZIP 安装
 
-1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.3.1.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
+1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.0.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
 2. 在 DSH 中打开 **插件 → 添加插件**。
 3. 粘贴**解压后的文件夹路径**（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`），点击 **安装**。
 
@@ -47,11 +61,11 @@ git clone https://github.com/mortvyyded/dsh-visual-explainer
 ## 包含什么
 
 - **`visual` 工具** — 接受 `spec`（JSON）或现成的 `svg`，按 DSH 深色或浅色主题渲染 780 px 的 SVG，保存到 `~/.dsh/visuals/`，并返回一行 Markdown `![alt](<C:/.../file.svg>)`，由模型插入回复。
-- **系统提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 对整个配置的所有预设和项目生效：在解释流程（3 步以上）、架构、对比、状态/进度、指标和时间线时，主动添加一个可视化，无需征求许可。
+- **系统提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 对整个配置的所有预设和项目生效：在解释流程（3 步以上）、架构、对比、状态/进度、指标、时间线、矩阵、层级结构、交互时序、评分卡和计划时，主动添加一个可视化，无需征求许可。
 - **运行时技能 `visual-explainer`** — 所有类型的 JSON 规格与选择规则完整参考。
 - **客户端部分（`client.js`）** — 注入一条窄范围 CSS 规则：来自 `~/.dsh/visuals/` 的图片在聊天中几乎占满栏宽（最大 780 px，不受 360 px 高度限制），保证文字清晰可读。其他聊天图片不受影响。
 
-类型：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`（以及作为后备的任意 `svg`）。
+类型（14 种）：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`、`table`、`quadrant`、`tree`、`sequence`、`scorecard`、`gantt`（以及作为后备的任意 `svg`）。
 
 ## 使用方法
 
@@ -59,6 +73,10 @@ git clone https://github.com/mortvyyded/dsh-visual-explainer
 
 - 「解释一下请求从浏览器到服务器的过程」
 - 「为带搜索的笔记服务比较 PostgreSQL 和 MongoDB」
+- 「用树形结构展示平台组成」
+- 「下单过程中谁调用谁？」
+- 「审计结果如何，问题是怎么分布的？」
+- 「按阶段和周数展示发布计划」
 - 「发布状态如何？计划：3 个任务完成，2 个进行中，1 个缺陷阻塞验收」
 
 如果回复不是简短说明，而是流程解释、对比、状态或指标，模型会自己加上卡片。点击图片可全屏查看。
@@ -111,7 +129,7 @@ node bin/preview.mjs out dark zh   # lang: ru | en | zh
 ```
 index.js                 Host 插件：`visual` 工具、提示词规则、技能注册
 client.js                客户端部分：CSS 图片宽度
-lib/kit.js               SVG 生成器：8 种类型、字段归一化、安全、主题
+lib/kit.js               SVG 生成器：14 种类型、字段归一化、安全、主题
 skills/visual-explainer/ 模型技能参考（EN、RU、ZH）
 locale/                  插件标题和描述（en、ru、zh）
 bin/preview.mjs          所有类型的本地预览构建

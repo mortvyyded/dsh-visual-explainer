@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md)
 
-Proactive visual explanations for **DeepSeek Harness**: the model itself inserts SVG cards into its replies — process flows, architecture, comparisons, checklists, metrics and timelines — whenever they make the explanation clearer. Everything runs locally and offline, with zero runtime dependencies. English, Russian and Chinese work out of the box, and the card theme (dark/light) follows the active DSH theme.
+Proactive visual explanations for **DeepSeek Harness**: the model itself inserts SVG cards into its replies — process flows, architecture, comparisons, checklists, metrics, timelines, matrices, hierarchies, interaction sequences, audit scorecards and project plans — whenever they make the explanation clearer. Everything runs locally and offline, with zero runtime dependencies. English, Russian and Chinese work out of the box, and the card theme (dark/light) follows the active DSH theme.
 
 ![Example: metric cards](docs/screenshots/en/cards.png)
 
@@ -13,6 +13,20 @@ Proactive visual explanations for **DeepSeek Harness**: the model itself inserts
 | Process flow | Architecture |
 | --- | --- |
 | ![Example: flow](docs/screenshots/en/flow.png) | ![Example: architecture](docs/screenshots/en/architecture.png) |
+
+Six more kinds (0.4.0):
+
+| Matrix / table | 2×2 priorities |
+| --- | --- |
+| ![Example: table](docs/screenshots/en/table.png) | ![Example: quadrant](docs/screenshots/en/quadrant.png) |
+
+| Hierarchy | Interaction sequence |
+| --- | --- |
+| ![Example: tree](docs/screenshots/en/tree.png) | ![Example: sequence](docs/screenshots/en/sequence.png) |
+
+| Scorecard | Project plan (Gantt) |
+| --- | --- |
+| ![Example: scorecard](docs/screenshots/en/scorecard.png) | ![Example: gantt](docs/screenshots/en/gantt.png) |
 
 ## Installation
 
@@ -26,7 +40,7 @@ Requires DeepSeek Harness Desktop (tested on **0.3.0-rc.5**). No separate Node.j
 
 ### Option 2 — from a release ZIP
 
-1. Download `dsh-visual-explainer-0.3.1.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
+1. Download `dsh-visual-explainer-0.4.0.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
 2. In DSH open **Plugins → Add plugin**.
 3. Paste the **path to the extracted folder** (e.g. `C:\Users\Name\Downloads\dsh-visual-explainer`) and click **Install**.
 
@@ -47,11 +61,11 @@ The client part (image width) is picked up by the page automatically, but someti
 ## What's inside
 
 - **`visual` tool** — accepts a `spec` (JSON) or a ready-made `svg`, renders a 780 px SVG in the dark or light DSH theme, saves it to `~/.dsh/visuals/`, and returns a Markdown line `![alt](<C:/.../file.svg>)` that the model inserts into its reply.
-- **System-prompt policy** (`dsh-visual-explainer:policy`, order 3200) — active for every preset and project of the profile: proactively add one visual to explanations of processes (3+ steps), architecture, comparisons, statuses/progress, metrics and timelines, without asking permission.
+- **System-prompt policy** (`dsh-visual-explainer:policy`, order 3200) — active for every preset and project of the profile: proactively add one visual to explanations of processes (3+ steps), architecture, comparisons, statuses/progress, metrics, timelines, matrices, hierarchies, interactions, scorecards and plans, without asking permission.
 - **Runtime skill `visual-explainer`** — the full reference for JSON specs of all kinds and rules for choosing the right form.
 - **Client part (`client.js`)** — injects one narrow CSS rule: images from `~/.dsh/visuals/` are shown in chat at almost the full column width (up to 780 px, without the 360 px height cap) so text stays readable. Other chat images are untouched.
 
-Kinds: `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare` (+ arbitrary `svg` as a fallback).
+Kinds (14): `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare`, `table`, `quadrant`, `tree`, `sequence`, `scorecard`, `gantt` (+ arbitrary `svg` as a fallback).
 
 ## How to use
 
@@ -59,6 +73,10 @@ Just ask a question. For example:
 
 - "Explain how a request travels from the browser to the server"
 - "Compare PostgreSQL and MongoDB for a note-taking service with search"
+- "Show the platform structure as a tree"
+- "Who calls whom during order checkout?"
+- "What are the audit results and how are the issues distributed?"
+- "Plot the release plan by stages and weeks"
 - "What's the release status? We have 3 tasks done, 2 in progress, 1 defect blocking acceptance"
 
 If the reply is an explanation of a process, a comparison, a status or metrics rather than a short fact, the model adds a card on its own. Click an image to open it full-screen.
@@ -111,7 +129,7 @@ node bin/preview.mjs out dark en   # lang: ru | en | zh
 ```
 index.js                 Host plugin: `visual` tool, prompt policy, skill registration
 client.js                Client part: CSS image width
-lib/kit.js               SVG generator: 8 kinds, field normalization, safety, themes
+lib/kit.js               SVG generator: 14 kinds, field normalization, safety, themes
 skills/visual-explainer/ Model skill reference (EN, RU, ZH)
 locale/                  Plugin title and description (en, ru, zh)
 bin/preview.mjs          Local preview builder for all kinds

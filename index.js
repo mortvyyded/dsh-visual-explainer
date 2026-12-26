@@ -100,10 +100,14 @@ const PROMPT_TEXT = [
   'MANDATORY: before composing the final answer, call `visual` once whenever the reply will contain ANY of the shapes below — even if the user did not ask for a picture and even if you already wrote a text or Markdown-table version:',
   '1. A process, algorithm, pipeline, request flow, decision, or multi-step plan with 3+ steps → `flow` (branches or named links) or `timeline` (plain sequence).',
   '2. An architecture, layers, components, or data flow with 2+ interacting parts → `architecture` or `flow`.',
-  '3. A comparison of 2+ options, approaches, or trade-offs, or a list of pros and cons → `compare`. A Markdown table alone does NOT satisfy this.',
+  '3. A comparison of 2+ options, approaches, or trade-offs, or a list of pros and cons → `compare` (pros/cons columns) or `table` (criteria × options). A Markdown table alone does NOT satisfy this.',
   '4. A status, readiness, migration, checklist, plan progress, or a list of done/remaining items with 3+ entries → `checklist`. A plain bullet list alone does NOT satisfy this.',
-  '5. Metrics, KPIs, benchmarks, before/after results, or 2+ comparable numbers → `cards` (headline numbers), `bars` (comparing values), or `hero` (one headline metric).',
-  '6. A timeline, phases, roadmap, schedule, or incident chronology → `timeline`.',
+  '5. Metrics, KPIs, benchmarks, before/after results, or 2+ comparable numbers → `cards` (headline numbers), `bars` (comparing values), `hero` (one headline metric), or `scorecard` (headline counts plus a distribution or total).',
+  '6. A timeline, phases, roadmap, incident chronology → `timeline`; a project schedule with durations and overlaps → `gantt` (numeric start/end or duration in one unit).',
+  '7. A 2×2 decision or prioritisation matrix (impact/effort, urgency/importance, keep/change) → `quadrant`.',
+  '8. A hierarchy, breakdown, org or feature structure with a root and branches → `tree`.',
+  '9. Interactions between services, components, or people in time order (request sequence, API calls, message exchange) → `sequence`.',
+  '10. A structured matrix of criteria, features, or specifications with 3+ columns or 3+ rows → `table`.',
   '',
   'Rules:',
   '- Do not ask permission and do not describe a diagram in words instead of creating it. Call `visual` first, then write the answer around it.',
@@ -111,6 +115,7 @@ const PROMPT_TEXT = [
   '- One visual per answer is the norm, at most two for clearly separate topics. Keep it only when it matches one of the triggers above; skip short factual replies, simple definitions, chit-chat, and requests without images.',
   '- Never invent data, numbers, or relationships that are not in your answer. The visual must agree with the text.',
   '- Every list item needs text: `label` (or `text`), optional `detail` (or `description`), plus `status` (`done`/`active`/`pending`/`error`) or boolean `done` for checklists/timelines. The tool rejects items without text — fix the spec and retry.',
+  '- Use exact field names from the `visual-explainer` skill; e.g. `gantt` needs numeric `start`/`end` (or `duration`) in one unit — convert dates to day or week numbers, or use `timeline` instead. `table` needs `columns` and `rows`; `quadrant` needs exactly 4 quadrants.',
   '- Call `visual` with the `spec` argument (a JSON object with `kind`). The tool returns `markdown`; copy that exact line into your final reply on its own line, right after the paragraph it illustrates. Do not alter the path or drop the image after calling the tool.',
   '- The tool picks the active DSH theme automatically. Load the `visual-explainer` skill when you need the detailed spec for a kind, and fix the spec and retry if the tool reports a validation error.',
 ].join('\n');
@@ -118,13 +123,13 @@ const PROMPT_TEXT = [
 function buildTool() {
   return {
     name: 'visual',
-    description: 'Proactive visual explainer for DSH chat. Call this BEFORE writing the final answer whenever the reply explains a process/algorithm/plan (3+ steps), architecture or data flow, a comparison of 2+ options or pros/cons, project status/checklist/progress, metrics/benchmarks/numbers, or a timeline — even when the user did not ask for an image. It returns a Markdown image line that renders inline in chat. Supported kinds: ' + SUPPORTED_KINDS.join(', ') + '. Provide `spec` with a `kind` and data, or a complete safe `svg` string as a fallback.',
+    description: 'Proactive visual explainer for DSH chat. Call this BEFORE writing the final answer whenever the reply explains a process/algorithm/plan (3+ steps), architecture or data flow, a comparison of 2+ options or pros/cons, project status/checklist/progress, metrics/benchmarks/numbers, a timeline or schedule, a decision matrix, hierarchy, table, or service interaction — even when the user did not ask for an image. It returns a Markdown image line that renders inline in chat. Supported kinds: ' + SUPPORTED_KINDS.join(', ') + '. Provide `spec` with a `kind` and data, or a complete safe `svg` string as a fallback.',
     parameters: {
       type: 'object',
       properties: {
         spec: {
           type: 'object',
-          description: 'Visual specification. Required field: kind ("cards" | "checklist" | "hero" | "bars" | "timeline" | "flow" | "architecture" | "compare" | "raw"). Other fields depend on the kind — see the visual-explainer skill. Title/subtitle/caption are optional.',
+          description: 'Visual specification. Required field: kind (' + SUPPORTED_KINDS.map((k) => `"${k}"`).join(' | ') + ' | "raw"). Other fields depend on the kind — see the visual-explainer skill. Title/subtitle/caption are optional.',
           additionalProperties: true,
         },
         svg: {
@@ -218,7 +223,7 @@ export function apply(ctx) {
     guard(() => ctx.systemPrompt.section({ name: 'dsh-visual-explainer:policy', order: 3200, text: PROMPT_TEXT }), 'prompt');
     guard(() => ctx.skills.register({
       name: SKILL_NAME,
-      description: 'Schema and examples for the `visual` tool: build inline SVG explanation cards (process flows, architecture, comparisons, checklists, metrics, timelines) for DSH chat replies.',
+      description: 'Schema and examples for the `visual` tool: build inline SVG explanation cards (process flows, architecture, comparisons, checklists, metrics, timelines, matrices, hierarchies, interaction sequences, scorecards, project plans) for DSH chat replies.',
       whenToUse: 'When calling the `visual` tool and you need the exact JSON spec for a kind, or when the user asks how to make charts/diagrams in DSH.',
       content: readSkillContent(),
       source: 'custom',
