@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.1] — 2026-12-28
+
+### Fixed
+
+- SVG palette now follows DSH design tokens (`design-platform.css` of DSH 0.4.0-rc.1) in both themes: backgrounds, cards, borders, neutral text, tracks, connectors and blue/violet accents are DSH tokens; status text colors are accessible mixes with `label-primary`.
+- Contrast: every text pair (neutral text and tone labels on cards and tone-tinted badges) meets WCAG AA ≥ 4.5:1; check/cross glyphs use a theme-aware `onSolid` color and status solids are darkened in light theme to stay ≥ 3:1.
+- Verified compatibility with DSH 0.4.0-rc.1 (tool, prompt policy, skill, client CSS selectors and `design-platform.css` matches the installed app).
+
+### Changed
+
+- Docs screenshots regenerated with the DSH palette (en/ru/zh); READMEs updated for DSH 0.4.0-rc.1, contrast guarantees and release 0.4.1.
+
 ## [0.4.0] — 2026-12-26
 
 ### Added

@@ -30,7 +30,7 @@
 
 ## 安装
 
-需要 DeepSeek Harness Desktop（已在 **0.3.0-rc.5** 上测试）。无需单独安装 Node.js。
+需要 DeepSeek Harness Desktop（已在 **0.4.0-rc.1** 上测试）。无需单独安装 Node.js。
 
 ### 方式一 — 从 GitHub 安装（推荐）
 
@@ -40,7 +40,7 @@
 
 ### 方式二 — 从 Release ZIP 安装
 
-1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.0.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
+1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.1.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
 2. 在 DSH 中打开 **插件 → 添加插件**。
 3. 粘贴**解压后的文件夹路径**（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`），点击 **安装**。
 
@@ -66,6 +66,8 @@ git clone https://github.com/mortvyyded/dsh-visual-explainer
 - **客户端部分（`client.js`）** — 注入一条窄范围 CSS 规则：来自 `~/.dsh/visuals/` 的图片在聊天中几乎占满栏宽（最大 780 px，不受 360 px 高度限制），保证文字清晰可读。其他聊天图片不受影响。
 
 类型（14 种）：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`、`table`、`quadrant`、`tree`、`sequence`、`scorecard`、`gantt`（以及作为后备的任意 `svg`）。
+
+配色与对比度：卡片颜色基于 DSH 0.4.0-rc.1 的设计令牌（`design-platform.css`）。两套主题下所有文本组合均满足 WCAG AA（≥ 4.5:1），图标和条形图 ≥ 3:1（详见 `lib/kit.js`）。
 
 ## 使用方法
 
@@ -121,8 +123,8 @@ node bin/preview.mjs out dark zh   # lang: ru | en | zh
 - 现成 SVG 会经过校验：禁止 `<script>`、`on*` 属性、`<foreignObject>`、外部链接（`http(s)://`、`@import`）。
 - 文件只写入可视化目录；超过 300 个的旧文件会被清理。
 - 插件是全局的（配置级别）：对配置的所有预设和项目生效，包括子代理。主动绘图规则是给模型的指令，而不是硬性处理器：它会要求模型在合适的解释中调用 `visual`，但模型可能因回答较短或没有合适类型而跳过调用。
-- 颜色在调用时取自当前 DSH 主题；已保存的 SVG 不会重新着色。
-- 清单未固定 DSH 版本：插件面向 0.3.x API，已在 0.3.0-rc.5 上测试；更老的版本可能不兼容。
+- 颜色取自 DSH 0.4.0-rc.1 令牌调色板；内置调色板在两套主题下保证文本 ≥ 4.5:1、图形 ≥ 3:1。已保存的 SVG 不会重新着色。
+- 清单未固定 DSH 版本：插件面向 0.3.x–0.4.x API，已在 0.4.0-rc.1 上测试；更老的版本可能不兼容。
 
 ## 目录结构
 

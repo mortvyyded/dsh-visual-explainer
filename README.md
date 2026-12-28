@@ -30,7 +30,7 @@ Six more kinds (0.4.0):
 
 ## Installation
 
-Requires DeepSeek Harness Desktop (tested on **0.3.0-rc.5**). No separate Node.js install is needed.
+Requires DeepSeek Harness Desktop (tested on **0.4.0-rc.1**). No separate Node.js install is needed.
 
 ### Option 1 — from GitHub (recommended)
 
@@ -40,7 +40,7 @@ Requires DeepSeek Harness Desktop (tested on **0.3.0-rc.5**). No separate Node.j
 
 ### Option 2 — from a release ZIP
 
-1. Download `dsh-visual-explainer-0.4.0.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
+1. Download `dsh-visual-explainer-0.4.1.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
 2. In DSH open **Plugins → Add plugin**.
 3. Paste the **path to the extracted folder** (e.g. `C:\Users\Name\Downloads\dsh-visual-explainer`) and click **Install**.
 
@@ -66,6 +66,8 @@ The client part (image width) is picked up by the page automatically, but someti
 - **Client part (`client.js`)** — injects one narrow CSS rule: images from `~/.dsh/visuals/` are shown in chat at almost the full column width (up to 780 px, without the 360 px height cap) so text stays readable. Other chat images are untouched.
 
 Kinds (14): `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare`, `table`, `quadrant`, `tree`, `sequence`, `scorecard`, `gantt` (+ arbitrary `svg` as a fallback).
+
+Palette and contrast: card colors are built from DSH design tokens (`design-platform.css` of DSH 0.4.0-rc.1). In both themes every text pair meets WCAG AA (≥ 4.5:1) and icons/bars stay ≥ 3:1 (details in `lib/kit.js`).
 
 ## How to use
 
@@ -121,8 +123,8 @@ node bin/preview.mjs out dark en   # lang: ru | en | zh
 - Ready-made SVG is validated: `<script>`, `on*` attributes, `<foreignObject>`, external links (`http(s)://`, `@import`) are rejected.
 - Files are written only to the visuals directory; the oldest files beyond 300 are pruned.
 - The plugin is global (profile level): it applies to all presets and projects of the profile, including sub-agents. The proactivity policy is a model instruction, not a hard handler: it asks the model to call `visual` for suitable explanations, but a model may skip the call for short replies or when no kind fits.
-- Colors come from the active DSH theme at call time; already saved SVGs are not re-colored.
-- The manifest does not pin a DSH version: the plugin targets the 0.3.x API and is tested on 0.3.0-rc.5; much older versions may be incompatible.
+- Colors come from the DSH 0.4.0-rc.1 token palette; built-in palettes keep text ≥ 4.5:1 and graphics ≥ 3:1 in both themes. Already saved SVGs are not re-colored.
+- The manifest does not pin a DSH version: the plugin targets the 0.3.x–0.4.x API and is tested on 0.4.0-rc.1; much older versions may be incompatible.
 
 ## Structure
 
