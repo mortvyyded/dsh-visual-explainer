@@ -40,7 +40,7 @@
 
 ### 方式二 — 从 Release ZIP 安装
 
-1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.1.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
+1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.2.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
 2. 在 DSH 中打开 **插件 → 添加插件**。
 3. 粘贴**解压后的文件夹路径**（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`），点击 **安装**。
 

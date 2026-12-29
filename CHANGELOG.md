@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.2] — 2026-12-29
+
+### Changed
+
+- Package is ready for public distribution: the npm package name is now `dsh-visual-explainer` (was `@local/dsh-visual-explainer`), `private` is removed; the bundle patch, client module id and internal comments use the public name.
+- Plugin detail pages now point to the package READMEs via `meta.detail` in the English, Russian and Chinese locale files.
+- Release assets now include an npm-pack tarball (`dsh-visual-explainer-0.4.2.tgz`) alongside the ZIP, and README release references were updated.
+
+### Added
+
+- `screenshots.json` with eight showcase screenshots and a 180×180 PNG icon (`icon-180.png`) for the dsh-market listing.
+
 ## [0.4.1] — 2026-12-28
 
 ### Fixed

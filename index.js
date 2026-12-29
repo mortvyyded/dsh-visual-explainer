@@ -1,4 +1,4 @@
-// Host half of @local/dsh-visual-explainer.
+// Host half of dsh-visual-explainer.
 //
 // Registers:
 //   * the `visual` tool that renders structured JSON specs into local SVG files

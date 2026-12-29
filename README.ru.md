@@ -40,7 +40,7 @@
 
 ### Вариант 2 — из ZIP-архива релиза
 
-1. Скачай `dsh-visual-explainer-0.4.1.zip` со страницы Releases и распакуй — получится папка `dsh-visual-explainer`.
+1. Скачай `dsh-visual-explainer-0.4.2.zip` со страницы Releases и распакуй — получится папка `dsh-visual-explainer`.
 2. В DSH открой **Плагины → Добавить плагин**.
 3. Вставь **путь к распакованной папке** (например `C:\Users\Имя\Downloads\dsh-visual-explainer`) и нажми **Установить**.
 

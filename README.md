@@ -40,7 +40,7 @@ Requires DeepSeek Harness Desktop (tested on **0.4.0-rc.1**). No separate Node.j
 
 ### Option 2 — from a release ZIP
 
-1. Download `dsh-visual-explainer-0.4.1.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
+1. Download `dsh-visual-explainer-0.4.2.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
 2. In DSH open **Plugins → Add plugin**.
 3. Paste the **path to the extracted folder** (e.g. `C:\Users\Name\Downloads\dsh-visual-explainer`) and click **Install**.
 

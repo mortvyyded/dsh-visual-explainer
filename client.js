@@ -3,7 +3,7 @@
 // Scoped to files under a "visuals" directory so ordinary chat images keep
 // the host's own presentation.
 window.__ModuleLoader__.load({
-  id: '@local/dsh-visual-explainer',
+  id: 'dsh-visual-explainer',
   factory() {
     const CSS = `
 button[class*="imageButton"] > img[class*="image"][src*="visuals"] {
