@@ -1,89 +1,124 @@
-# dsh-visual-explainer
+<p align="center">
+  <img src="docs/banner.png" alt="dsh-visual-explainer — proactive SVG explanation cards for DeepSeek Harness" width="100%">
+</p>
 
-**English** · [Русский](README.ru.md) · [中文](README.zh.md)
+<p align="center">
+  <a href="https://github.com/mortvyyded/dsh-visual-explainer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mortvyyded/dsh-visual-explainer?style=flat-square&amp;label=release&amp;color=4176e6"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/mortvyyded/dsh-visual-explainer?style=flat-square&amp;color=22c55e"></a>
+  <img alt="Tested on DSH 0.4.0-rc.1" src="https://img.shields.io/badge/DSH-0.4.0--rc.1-4176e6?style=flat-square">
+  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square">
+  <img alt="Docs in English, Russian and Chinese" src="https://img.shields.io/badge/docs-EN%20%C2%B7%20RU%20%C2%B7%20ZH-f59e0b?style=flat-square">
+</p>
 
-Proactive visual explanations for **DeepSeek Harness**: the model itself inserts SVG cards into its replies — process flows, architecture, comparisons, checklists, metrics, timelines, matrices, hierarchies, interaction sequences, audit scorecards and project plans — whenever they make the explanation clearer. Everything runs locally and offline, with zero runtime dependencies. English, Russian and Chinese work out of the box, and the card theme (dark/light) follows the active DSH theme.
+<p align="center">
+  <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">中文</a>
+</p>
 
-![Example: metric cards](docs/screenshots/en/cards.png)
+**Proactive visual explanations for DeepSeek Harness.** Ask a question — if a picture makes the answer clearer, the model calls the `visual` tool and a clean SVG card appears right in its reply. Flows, architecture, comparison tables, 2×2 matrices, hierarchies, sequence diagrams, checklists, metrics, scorecards and Gantt plans — 14 visual kinds in total, rendered locally in the active DSH theme.
 
-| Checklist | Comparison |
+## ✨ Why dsh-visual-explainer
+
+- **It draws on its own.** A profile-level prompt policy makes the model add one visual to suitable explanations, in every preset and project of the profile, including sub-agents. You never have to ask for a diagram.
+- **14 kinds, one tool.** Flow, architecture, compare, table, quadrant, tree, sequence, checklist, cards, hero, bars, timeline, scorecard and gantt — all from a single `visual` call, plus a raw `svg` fallback for custom ideas.
+- **Native to DSH.** Card colors come from DSH design tokens and follow the active dark/light theme; text keeps WCAG AA contrast (≥ 4.5:1) and graphics stay ≥ 3:1 in both themes.
+- **Readable, not cramped.** 780 px SVG cards span almost the full chat column and open full-screen on click. Latin, Cyrillic and CJK are measured and rendered properly.
+- **Offline and safe.** Zero runtime dependencies and no network calls. Raw SVG is validated; files go only to `~/.dsh/visuals/`, and the oldest beyond 300 are pruned.
+
+## 🖼 Gallery
+
+### Flow — the path of a request
+![Request path from the browser to the server](docs/screenshots/en/flow.png)
+
+### Table — comparing storage options
+![PostgreSQL, MongoDB and SQLite compared in a table](docs/screenshots/en/table.png)
+
+### Tree — platform structure
+![Platform structure as a hierarchy](docs/screenshots/en/tree.png)
+
+### Gantt — release plan
+![Release plan by stages and weeks](docs/screenshots/en/gantt.png)
+
+<details>
+<summary><b>More previews — the other 10 kinds</b></summary>
+
+| Cards | Hero |
 | --- | --- |
-| ![Example: checklist](docs/screenshots/en/checklist.png) | ![Example: comparison](docs/screenshots/en/compare.png) |
+| ![Metric cards](docs/screenshots/en/cards.png) | ![Hero metric card](docs/screenshots/en/hero.png) |
 
-| Process flow | Architecture |
+| Checklist | Scorecard |
 | --- | --- |
-| ![Example: flow](docs/screenshots/en/flow.png) | ![Example: architecture](docs/screenshots/en/architecture.png) |
+| ![Checklist with progress](docs/screenshots/en/checklist.png) | ![Audit scorecard](docs/screenshots/en/scorecard.png) |
 
-Six more kinds (0.4.0):
-
-| Matrix / table | 2×2 priorities |
+| Bars | Timeline |
 | --- | --- |
-| ![Example: table](docs/screenshots/en/table.png) | ![Example: quadrant](docs/screenshots/en/quadrant.png) |
+| ![Horizontal bars](docs/screenshots/en/bars.png) | ![Vertical timeline](docs/screenshots/en/timeline.png) |
 
-| Hierarchy | Interaction sequence |
+| Architecture | Compare |
 | --- | --- |
-| ![Example: tree](docs/screenshots/en/tree.png) | ![Example: sequence](docs/screenshots/en/sequence.png) |
+| ![Architecture diagram](docs/screenshots/en/architecture.png) | ![Comparison cards](docs/screenshots/en/compare.png) |
 
-| Scorecard | Project plan (Gantt) |
+| Quadrant | Sequence |
 | --- | --- |
-| ![Example: scorecard](docs/screenshots/en/scorecard.png) | ![Example: gantt](docs/screenshots/en/gantt.png) |
+| ![2×2 priority matrix](docs/screenshots/en/quadrant.png) | ![Sequence diagram](docs/screenshots/en/sequence.png) |
 
-## Installation
+</details>
 
-Requires DeepSeek Harness Desktop (tested on **0.4.0-rc.1**). No separate Node.js install is needed.
+## 🧩 Visual kinds
 
-### Option 1 — from GitHub (recommended)
+Every kind is described to the model in the runtime skill; you just ask in natural language.
+
+| Kind | What it shows | Pick it for |
+| --- | --- | --- |
+| `flow` | Nodes, arrows and edge labels | Processes, algorithms, 3+ steps |
+| `architecture` | Columns/layers with links between items | System structure, components and data flow |
+| `compare` | 2–3 option cards with pros and cons | Choosing between alternatives |
+| `table` | Multi-column criteria table | Specs, feature matrices, structured comparison |
+| `quadrant` | 2×2 priority matrix | Impact/effort, triage, priorities |
+| `tree` | Hierarchy from a root | Composition, taxonomy, decomposition |
+| `sequence` | Actors, lifelines and ordered messages | API calls, service interactions |
+| `checklist` | Steps with statuses and progress | Plans, acceptance, reviews |
+| `cards` | Grid of KPI tiles | A few key numbers at a glance |
+| `hero` | One big metric with progress | Deadlines, time windows, a single metric |
+| `bars` | Horizontal bars | Ranking and comparing values |
+| `timeline` | Steps with dates and statuses | Stages, history, chronology |
+| `scorecard` | Metrics plus a distribution bar | Audit results, tests, budget |
+| `gantt` | Stages on a numeric scale | Release plans, durations, milestones |
+
+Kinds accept practical aliases (for example `todo` / `tasks` → `checklist`, `metrics` → `cards`, `roadmap` → `timeline`, `diagram` → `flow`), and arbitrary SVG is accepted as a fallback.
+
+## 🚀 Quick start
+
+Requires **DeepSeek Harness Desktop** (tested on **0.4.0-rc.1**). No separate Node.js install is needed — the SVG kit is plain JavaScript shipped inside the plugin.
+
+**Install from GitHub (recommended):**
 
 1. In DSH open **Plugins → Add plugin**.
 2. Paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`
-3. Click **Install**. DSH supports installing plugins from Git repositories; the Plugin Manager can update it later.
+3. Click **Install**.
 
-### Option 2 — from a release ZIP
+The `visual` tool, prompt policy, `visual-explainer` skill and client CSS become active right away, without a restart. If the chat image width doesn't update, refresh the page (F5).
 
-1. Download `dsh-visual-explainer-0.4.2.zip` from the repository's Releases page and extract it — you'll get a `dsh-visual-explainer` folder.
-2. In DSH open **Plugins → Add plugin**.
-3. Paste the **path to the extracted folder** (e.g. `C:\Users\Name\Downloads\dsh-visual-explainer`) and click **Install**.
+<details>
+<summary><b>Other installation options</b></summary>
 
-### Option 3 — from a local clone
+**Release ZIP.** Download `dsh-visual-explainer-0.4.2.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
 
-```bash
-git clone https://github.com/mortvyyded/dsh-visual-explainer
-```
+**Local clone.** Run `git clone https://github.com/mortvyyded/dsh-visual-explainer`, then in DSH go to **Plugins → Add plugin** and paste the clone folder path.
 
-Then in DSH: **Plugins → Add plugin** → paste the clone folder path → **Install**.
+After changing the plugin's code, simply toggle the plugin off and on in the Plugin Manager.
 
-Once installed, **Visual explainer** (localized) appears in the plugin list; the `visual` tool, the system-prompt policy, the `visual-explainer` skill and the client part are active right away, without a restart.
+</details>
 
-### If the UI doesn't refresh
+## ⚙️ How it works
 
-The client part (image width) is picked up by the page automatically, but sometimes an **F5** is needed. After changing the plugin's code, simply toggle the plugin off and on in the Plugin Manager.
+The plugin registers four pieces in your DSH profile:
 
-## What's inside
+- **`visual` tool** — accepts `spec` (JSON) or a ready `svg`; renders a 780 px SVG in the active theme, saves it to `~/.dsh/visuals/`, and returns a Markdown image line that the model puts into its reply.
+- **Prompt policy** (`dsh-visual-explainer:policy`, order 3200) — tells the model when to add a visual, for every preset and project of the profile, including sub-agents.
+- **Runtime skill `visual-explainer`** — the complete field reference for all 14 kinds and how to choose between them.
+- **Client part (`client.js`)** — one narrow CSS rule: images from `~/.dsh/visuals/` use almost the full chat column width (up to 780 px, no 360 px height cap). Other chat images are untouched.
 
-- **`visual` tool** — accepts a `spec` (JSON) or a ready-made `svg`, renders a 780 px SVG in the dark or light DSH theme, saves it to `~/.dsh/visuals/`, and returns a Markdown line `![alt](<C:/.../file.svg>)` that the model inserts into its reply.
-- **System-prompt policy** (`dsh-visual-explainer:policy`, order 3200) — active for every preset and project of the profile: proactively add one visual to explanations of processes (3+ steps), architecture, comparisons, statuses/progress, metrics, timelines, matrices, hierarchies, interactions, scorecards and plans, without asking permission.
-- **Runtime skill `visual-explainer`** — the full reference for JSON specs of all kinds and rules for choosing the right form.
-- **Client part (`client.js`)** — injects one narrow CSS rule: images from `~/.dsh/visuals/` are shown in chat at almost the full column width (up to 780 px, without the 360 px height cap) so text stays readable. Other chat images are untouched.
-
-Kinds (14): `cards`, `checklist`, `hero`, `bars`, `timeline`, `flow`, `architecture`, `compare`, `table`, `quadrant`, `tree`, `sequence`, `scorecard`, `gantt` (+ arbitrary `svg` as a fallback).
-
-Palette and contrast: card colors are built from DSH design tokens (`design-platform.css` of DSH 0.4.0-rc.1). In both themes every text pair meets WCAG AA (≥ 4.5:1) and icons/bars stay ≥ 3:1 (details in `lib/kit.js`).
-
-## How to use
-
-Just ask a question. For example:
-
-- "Explain how a request travels from the browser to the server"
-- "Compare PostgreSQL and MongoDB for a note-taking service with search"
-- "Show the platform structure as a tree"
-- "Who calls whom during order checkout?"
-- "What are the audit results and how are the issues distributed?"
-- "Plot the release plan by stages and weeks"
-- "What's the release status? We have 3 tasks done, 2 in progress, 1 defect blocking acceptance"
-
-If the reply is an explanation of a process, a comparison, a status or metrics rather than a short fact, the model adds a card on its own. Click an image to open it full-screen.
-
-## How the model uses it
+Example of a tool call:
 
 ```json
 visual({ "spec": {
@@ -97,52 +132,71 @@ visual({ "spec": {
 } })
 ```
 
-Examples of every kind: `skills/visual-explainer/SKILL.md` (English), `SKILL.ru.md` (Russian), `SKILL.zh.md` (Chinese). The plugin registers the English SKILL.md with the model; the other two are shipped as reference translations.
+The full spec reference for the model is in [`skills/visual-explainer/SKILL.md`](skills/visual-explainer/SKILL.md), with [Russian](skills/visual-explainer/SKILL.ru.md) and [Chinese](skills/visual-explainer/SKILL.zh.md) translations shipped as well. The English version is the one registered with the model.
 
-Previews are generated locally:
+## 🎛 Settings
 
-```bash
-node bin/preview.mjs out dark en   # lang: ru | en | zh
-```
+Everything works out of the box; these knobs are optional.
 
-## Settings (optional environment variables)
+| Name | Default | What it does |
+| --- | --- | --- |
+| `theme` tool argument | `auto` | Per-call override: `auto`, `dark` or `light`. |
+| `DSH_UI_THEME` / `DSH_THEME` | profile theme | Forces `dark` or `light`; otherwise the kit reads `ui-theme.preference` from the active profile's `cordis.patch.yml` (fallback: dark). |
+| `DSH_VISUALS_DIR` | `~/.dsh/visuals` | Where SVG cards are saved. The oldest files beyond 300 are pruned. |
 
-- `DSH_VISUALS_DIR` — where to save SVGs (default `~/.dsh/visuals`).
-- `DSH_UI_THEME` / `DSH_THEME` — `dark` or `light` to force the card theme; otherwise the profile's `ui-theme.preference` from `cordis.patch.yml` is used (fallback: dark).
-- The tool also accepts `theme: "auto" | "dark" | "light"` per call.
+## 🌍 Localization
 
-## Localization
+- **Three READMEs:** English (this file), [Russian](README.ru.md), [Chinese](README.zh.md).
+- **Plugin UI:** title and description are localized through `locale/en.json`, `locale/ru.json` and `locale/zh.json`; DSH shows the one matching its interface language.
+- **Cards:** the kit measures and renders Latin, Cyrillic and CJK correctly; the model writes card text in the user's language.
+- **Skills:** `SKILL.md` (English, registered), `SKILL.ru.md`, `SKILL.zh.md`.
 
-- Three READMEs: English (this file), [Russian](README.ru.md), [Chinese](README.zh.md).
-- Plugin title and description are localized via `locale/en.json`, `locale/ru.json`, `locale/zh.json`; DSH shows the one matching the interface language.
-- The SVG kit renders all three scripts (Latin, Cyrillic, CJK) with proper text measurement and fonts. The model writes the card text in the user's language.
-- Skills: `skills/visual-explainer/SKILL.md` (English, registered), `SKILL.ru.md` (Russian), `SKILL.zh.md` (Chinese).
+## 🔒 Security and limitations
 
-## Security and limitations
-
-- Ready-made SVG is validated: `<script>`, `on*` attributes, `<foreignObject>`, external links (`http(s)://`, `@import`) are rejected.
-- Files are written only to the visuals directory; the oldest files beyond 300 are pruned.
-- The plugin is global (profile level): it applies to all presets and projects of the profile, including sub-agents. The proactivity policy is a model instruction, not a hard handler: it asks the model to call `visual` for suitable explanations, but a model may skip the call for short replies or when no kind fits.
-- Colors come from the DSH 0.4.0-rc.1 token palette; built-in palettes keep text ≥ 4.5:1 and graphics ≥ 3:1 in both themes. Already saved SVGs are not re-colored.
+- Raw SVG input is validated: `<script>`, `on*` attributes, `<foreignObject>` and external references (`http(s)://`, `@import`) are rejected.
+- Files are written only to the visuals directory; the oldest beyond 300 are removed.
+- The plugin is profile-global: it applies to all presets and projects of the profile, including sub-agents.
+- Proactivity is a model instruction, not a hard interceptor: a model may skip `visual` for short replies or when no kind fits.
+- Card palettes follow DSH 0.4.0-rc.1 design tokens and keep text ≥ 4.5:1 and graphics ≥ 3:1 in both themes. Existing SVGs are not recolored.
 - The manifest does not pin a DSH version: the plugin targets the 0.3.x–0.4.x API and is tested on 0.4.0-rc.1; much older versions may be incompatible.
 
-## Structure
+## 🛠 Development
+
+No build step and no dependencies — `lib/kit.js` is self-contained. Generate previews locally:
+
+```bash
+node bin/preview.mjs out dark en   # output dir, theme: dark|light, language: en|ru|zh
+```
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 index.js                 Host plugin: `visual` tool, prompt policy, skill registration
-client.js                Client part: CSS image width
-lib/kit.js               SVG generator: 14 kinds, field normalization, safety, themes
-skills/visual-explainer/ Model skill reference (EN, RU, ZH)
+client.js                Client part: chat image width rule
+lib/kit.js               SVG generator: 14 kinds, field normalization, themes, safety
+skills/visual-explainer/ Model reference (EN, RU, ZH)
 locale/                  Plugin title and description (en, ru, zh)
-bin/preview.mjs          Local preview builder for all kinds
+bin/preview.mjs          Local preview builder for every kind
 bin/samples-i18n.mjs     English and Chinese sample specs
 docs/screenshots/        Example cards (en, ru, zh)
-icon.svg                 Plugin icon
+docs/banner.png          README banner
+docs/social-preview.png  Social preview card
+screenshots.json         Curated gallery for the dsh-market listing
+icon.svg / icon-180.png  Plugin icon
 cordis.patch.yml         Plugin insertion into the profile
 CHANGELOG.md             Version history
 LICENSE                  MIT license
 ```
 
-## License
+</details>
 
-[MIT](LICENSE) © 2026 mortvyyded. The license covers the plugin code, skills, and documentation.
+## 📄 License
+
+[MIT](LICENSE) © 2026 mortvyyded. Covers the plugin code, skills and documentation.
+
+---
+
+<p align="center">
+  <sub>Made for DeepSeek Harness · MIT · <a href="https://github.com/mortvyyded/dsh-visual-explainer/issues">Report an issue</a> · <a href="https://github.com/mortvyyded/dsh-visual-explainer/releases">Releases</a></sub>
+</p>

@@ -1,89 +1,124 @@
-# dsh-visual-explainer
+<p align="center">
+  <img src="docs/banner.png" alt="dsh-visual-explainer — 为 DeepSeek Harness 提供主动式 SVG 可视化说明卡片" width="100%">
+</p>
 
-[English](README.md) · [Русский](README.ru.md) · **中文**
+<p align="center">
+  <a href="https://github.com/mortvyyded/dsh-visual-explainer/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/mortvyyded/dsh-visual-explainer?style=flat-square&amp;label=release&amp;color=4176e6"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/mortvyyded/dsh-visual-explainer?style=flat-square&amp;color=22c55e"></a>
+  <img alt="已在 DSH 0.4.0-rc.1 上测试" src="https://img.shields.io/badge/DSH-0.4.0--rc.1-4176e6?style=flat-square">
+  <img alt="零运行时依赖" src="https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square">
+  <img alt="英文、俄文和中文文档" src="https://img.shields.io/badge/docs-EN%20%C2%B7%20RU%20%C2%B7%20ZH-f59e0b?style=flat-square">
+</p>
 
-为 **DeepSeek Harness** 提供主动式可视化解释：当图示能让解释更清晰时，模型会在回复中自行插入 SVG 卡片——流程图、架构图、对比、清单、指标、时间线、矩阵、层级结构、交互时序、审计评分卡和项目计划。全部本地离线运行，零运行时依赖。英文、俄文和中文开箱可用，卡片主题（深色/浅色）自动跟随当前 DSH 主题。
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <b>中文</b>
+</p>
 
-![示例：指标卡片](docs/screenshots/zh/cards.png)
+**为 DeepSeek Harness 提供主动式可视化解释。** 直接提问即可——当图示能让回答更清晰时，模型会调用 `visual` 工具，在回复中插入一张干净的 SVG 卡片。流程图、架构图、对比表格、2×2 矩阵、层级结构、时序图、清单、指标、评分卡和甘特计划——共 14 种可视化类型，全部在本地按当前 DSH 主题渲染。
 
-| 清单 | 对比 |
+## ✨ 为什么选择 dsh-visual-explainer
+
+- **主动绘图。** 配置级提示词规则会让模型在合适的解释中自动添加一张可视化，对配置中的所有预设和项目（包括子代理）都生效，无需专门要求画图。
+- **14 种类型，一个工具。** 流程图、架构、对比、表格、象限、树、时序、清单、卡片、hero 指标、条形图、时间线、评分卡和甘特图，全部通过同一个 `visual` 调用完成，并支持任意 `svg` 作为后备。
+- **原生适配 DSH。** 卡片配色取自 DSH 设计令牌并跟随当前深色/浅色主题；两套主题下文本对比度满足 WCAG AA（≥ 4.5:1），图形 ≥ 3:1。
+- **清晰易读。** 780 px 的 SVG 卡片几乎占满聊天栏宽，点击即可全屏查看；拉丁字母、西里尔字母和 CJK 字符都能正确测量和绘制。
+- **离线、安全。** 零运行时依赖，不发起网络请求；现成 SVG 会经过校验；文件只写入 `~/.dsh/visuals/`，超过 300 个时自动清理最旧的文件。
+
+## 🖼 图库
+
+### Flow — 请求的旅程
+![请求从浏览器到服务器的路径](docs/screenshots/zh/flow.png)
+
+### Table — 存储方案对比
+![PostgreSQL、MongoDB 和 SQLite 对比表](docs/screenshots/zh/table.png)
+
+### Tree — 平台结构
+![以树形展示平台结构](docs/screenshots/zh/tree.png)
+
+### Gantt — 发布计划
+![按阶段和周数展示的发布计划](docs/screenshots/zh/gantt.png)
+
+<details>
+<summary><b>更多示例 — 其余 10 种类型</b></summary>
+
+| 卡片 | Hero 指标 |
 | --- | --- |
-| ![示例：清单](docs/screenshots/zh/checklist.png) | ![示例：对比](docs/screenshots/zh/compare.png) |
+| ![指标卡片](docs/screenshots/zh/cards.png) | ![带进度条的 Hero 指标](docs/screenshots/zh/hero.png) |
 
-| 流程 | 架构 |
+| 清单 | 评分卡 |
 | --- | --- |
-| ![示例：流程图](docs/screenshots/zh/flow.png) | ![示例：架构图](docs/screenshots/zh/architecture.png) |
+| ![带进度的清单](docs/screenshots/zh/checklist.png) | ![审计结果评分卡](docs/screenshots/zh/scorecard.png) |
 
-0.4.0 新增六种类型：
-
-| 矩阵表格 | 2×2 优先级 |
+| 条形图 | 时间线 |
 | --- | --- |
-| ![示例：表格](docs/screenshots/zh/table.png) | ![示例：象限](docs/screenshots/zh/quadrant.png) |
+| ![水平条形图](docs/screenshots/zh/bars.png) | ![垂直时间线](docs/screenshots/zh/timeline.png) |
 
-| 层级结构 | 交互时序 |
+| 架构 | 对比 |
 | --- | --- |
-| ![示例：树](docs/screenshots/zh/tree.png) | ![示例：时序图](docs/screenshots/zh/sequence.png) |
+| ![架构图](docs/screenshots/zh/architecture.png) | ![方案对比卡片](docs/screenshots/zh/compare.png) |
 
-| 评分卡 | 项目计划（甘特图） |
+| 象限 | 时序 |
 | --- | --- |
-| ![示例：评分卡](docs/screenshots/zh/scorecard.png) | ![示例：甘特图](docs/screenshots/zh/gantt.png) |
+| ![2×2 优先级矩阵](docs/screenshots/zh/quadrant.png) | ![时序图](docs/screenshots/zh/sequence.png) |
 
-## 安装
+</details>
 
-需要 DeepSeek Harness Desktop（已在 **0.4.0-rc.1** 上测试）。无需单独安装 Node.js。
+## 🧩 可视化类型
 
-### 方式一 — 从 GitHub 安装（推荐）
+每种类型都在运行时技能中有完整说明——你只需要用自然语言提问。
+
+| 类型 | 展示内容 | 适用场景 |
+| --- | --- | --- |
+| `flow` | 节点、箭头和连线标签 | 流程、算法、3 步以上过程 |
+| `architecture` | 分栏/分层与元素之间的连线 | 系统结构、组件和数据流 |
+| `compare` | 2–3 个方案的优缺点卡片 | 方案选型 |
+| `table` | 多列条件对照表 | 规格、功能矩阵、结构化对比 |
+| `quadrant` | 2×2 优先级矩阵 | 影响/工作量、问题分诊、优先级 |
+| `tree` | 从根节点展开的层级 | 组成、分类、拆解 |
+| `sequence` | 参与者、生命线和按顺序的消息 | API 调用、服务交互 |
+| `checklist` | 带状态和进度的步骤 | 计划、验收、评审 |
+| `cards` | KPI 指标磁贴网格 | 一眼看清几个关键数字 |
+| `hero` | 带进度条的单个大指标 | 截止时间、时间窗口、单一指标 |
+| `bars` | 水平条形图 | 排名和数值比较 |
+| `timeline` | 带日期和状态的步骤 | 阶段、历史、时间线 |
+| `scorecard` | 指标 + 分布条 | 审计结果、测试、预算 |
+| `gantt` | 数字刻度上的阶段 | 发布计划、工期、里程碑 |
+
+各类型也支持实用的字段别名（例如 `todo` / `tasks` → `checklist`、`metrics` → `cards`、`roadmap` → `timeline`、`diagram` → `flow`），任意 SVG 也可作为后备方案。
+
+## 🚀 快速开始
+
+需要 **DeepSeek Harness Desktop**（已在 **0.4.0-rc.1** 上测试）。无需单独安装 Node.js——SVG 工具包是随插件分发的纯 JavaScript 代码。
+
+**从 GitHub 安装（推荐）：**
 
 1. 在 DSH 中打开 **插件 → 添加插件**。
 2. 粘贴仓库地址：`https://github.com/mortvyyded/dsh-visual-explainer`
-3. 点击 **安装**。DSH 支持从 Git 仓库安装插件；之后可在 Plugin Manager 中更新。
+3. 点击 **安装**。
 
-### 方式二 — 从 Release ZIP 安装
+`visual` 工具、提示词规则、`visual-explainer` 技能和客户端 CSS 会立即生效，无需重启。如果聊天中图片宽度没有变化，请刷新页面（F5）。
 
-1. 从仓库 Releases 页面下载 `dsh-visual-explainer-0.4.2.zip` 并解压——得到 `dsh-visual-explainer` 文件夹。
-2. 在 DSH 中打开 **插件 → 添加插件**。
-3. 粘贴**解压后的文件夹路径**（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`），点击 **安装**。
+<details>
+<summary><b>其他安装方式</b></summary>
 
-### 方式三 — 从本地克隆安装
+**Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.2.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
 
-```bash
-git clone https://github.com/mortvyyded/dsh-visual-explainer
-```
+**本地克隆。** 执行 `git clone https://github.com/mortvyyded/dsh-visual-explainer`，然后在 DSH 中：**插件 → 添加插件** → 粘贴克隆目录路径。
 
-然后在 DSH 中：**插件 → 添加插件** → 粘贴克隆出的文件夹路径 → **安装**。
+修改插件代码后，在 Plugin Manager 中关闭再开启插件即可。
 
-安装后，插件列表中会出现 **「可视化解释」**；`visual` 工具、系统提示词规则、`visual-explainer` 技能和客户端部分会立即生效，无需重启。
+</details>
 
-### 如果界面没有刷新
+## ⚙️ 工作原理
 
-客户端部分（图片宽度）通常会被页面自动加载，但有时需要按 **F5**。修改插件代码后，在 Plugin Manager 中关闭再开启插件即可。
+插件会在 DSH 配置中注册四个部分：
 
-## 包含什么
+- **`visual` 工具** — 接受 `spec`（JSON）或现成的 `svg`；按当前主题渲染 780 px 的 SVG，保存到 `~/.dsh/visuals/`，并返回一行 Markdown 图片，由模型插入回复。
+- **提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 告诉模型何时添加可视化，对配置中的所有预设和项目生效，包括子代理。
+- **运行时技能 `visual-explainer`** — 14 种类型的完整字段参考与选择规则。
+- **客户端部分（`client.js`）** — 一条窄范围 CSS 规则：来自 `~/.dsh/visuals/` 的图片几乎占满聊天栏宽（最大 780 px，不受 360 px 高度限制）。其他聊天图片不受影响。
 
-- **`visual` 工具** — 接受 `spec`（JSON）或现成的 `svg`，按 DSH 深色或浅色主题渲染 780 px 的 SVG，保存到 `~/.dsh/visuals/`，并返回一行 Markdown `![alt](<C:/.../file.svg>)`，由模型插入回复。
-- **系统提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 对整个配置的所有预设和项目生效：在解释流程（3 步以上）、架构、对比、状态/进度、指标、时间线、矩阵、层级结构、交互时序、评分卡和计划时，主动添加一个可视化，无需征求许可。
-- **运行时技能 `visual-explainer`** — 所有类型的 JSON 规格与选择规则完整参考。
-- **客户端部分（`client.js`）** — 注入一条窄范围 CSS 规则：来自 `~/.dsh/visuals/` 的图片在聊天中几乎占满栏宽（最大 780 px，不受 360 px 高度限制），保证文字清晰可读。其他聊天图片不受影响。
-
-类型（14 种）：`cards`、`checklist`、`hero`、`bars`、`timeline`、`flow`、`architecture`、`compare`、`table`、`quadrant`、`tree`、`sequence`、`scorecard`、`gantt`（以及作为后备的任意 `svg`）。
-
-配色与对比度：卡片颜色基于 DSH 0.4.0-rc.1 的设计令牌（`design-platform.css`）。两套主题下所有文本组合均满足 WCAG AA（≥ 4.5:1），图标和条形图 ≥ 3:1（详见 `lib/kit.js`）。
-
-## 使用方法
-
-直接提问即可。例如：
-
-- 「解释一下请求从浏览器到服务器的过程」
-- 「为带搜索的笔记服务比较 PostgreSQL 和 MongoDB」
-- 「用树形结构展示平台组成」
-- 「下单过程中谁调用谁？」
-- 「审计结果如何，问题是怎么分布的？」
-- 「按阶段和周数展示发布计划」
-- 「发布状态如何？计划：3 个任务完成，2 个进行中，1 个缺陷阻塞验收」
-
-如果回复不是简短说明，而是流程解释、对比、状态或指标，模型会自己加上卡片。点击图片可全屏查看。
-
-## 模型调用示例
+工具调用示例：
 
 ```json
 visual({ "spec": {
@@ -97,52 +132,71 @@ visual({ "spec": {
 } })
 ```
 
-各类型示例：`skills/visual-explainer/SKILL.zh.md`（中文）、`SKILL.md`（英文）、`SKILL.ru.md`（俄文）。注册给模型的是英文 `SKILL.md`，另外两个是随附的参考译文。
+完整规范参考：[`skills/visual-explainer/SKILL.zh.md`](skills/visual-explainer/SKILL.zh.md)，另有[英文](skills/visual-explainer/SKILL.md)和[俄文](skills/visual-explainer/SKILL.ru.md)版本。注册给模型的是英文版。
 
-本地生成预览：
+## 🎛 设置
+
+开箱即用；以下参数均为可选。
+
+| 参数 | 默认值 | 作用 |
+| --- | --- | --- |
+| 工具参数 `theme` | `auto` | 单次调用覆盖：`auto`、`dark` 或 `light`。 |
+| `DSH_UI_THEME` / `DSH_THEME` | 配置主题 | 强制指定 `dark` 或 `light`；否则工具包读取当前配置 `cordis.patch.yml` 中的 `ui-theme.preference`（回退为深色）。 |
+| `DSH_VISUALS_DIR` | `~/.dsh/visuals` | SVG 卡片保存目录；超过 300 个时清理最旧的文件。 |
+
+## 🌍 本地化
+
+- **三份 README：** 英文（[README.md](README.md)）、俄文（[README.ru.md](README.ru.md)）、中文（本文件）。
+- **插件界面：** 标题和描述通过 `locale/en.json`、`locale/ru.json`、`locale/zh.json` 本地化；DSH 显示与界面语言一致的版本。
+- **卡片：** 工具包能正确测量和绘制拉丁字母、西里尔字母与 CJK 字符；卡片文字由模型使用用户的语言书写。
+- **技能：** `SKILL.md`（英文，已注册）、`SKILL.ru.md`、`SKILL.zh.md`。
+
+## 🔒 安全与限制
+
+- 现成 SVG 会经过校验：禁止 `<script>`、`on*` 属性、`<foreignObject>` 和外部链接（`http(s)://`、`@import`）。
+- 文件只写入可视化目录；超过 300 个时清理最旧的文件。
+- 插件是全局的（配置级别）：对配置的所有预设和项目生效，包括子代理。
+- 主动绘图是给模型的指令，而非强制拦截：回答较短或没有合适类型时，模型可能跳过 `visual`。
+- 卡片配色遵循 DSH 0.4.0-rc.1 设计令牌，两套主题下保证文本 ≥ 4.5:1、图形 ≥ 3:1。已保存的 SVG 不会重新着色。
+- 清单没有固定 DSH 版本：插件面向 0.3.x–0.4.x API，已在 0.4.0-rc.1 上测试；更早版本可能不兼容。
+
+## 🛠 开发
+
+无需构建步骤，也没有依赖——`lib/kit.js` 自包含。本地生成预览：
 
 ```bash
-node bin/preview.mjs out dark zh   # lang: ru | en | zh
+node bin/preview.mjs out dark zh   # 输出目录、主题：dark|light、语言：en|ru|zh
 ```
 
-## 设置（可选环境变量）
-
-- `DSH_VISUALS_DIR` — SVG 保存目录（默认 `~/.dsh/visuals`）。
-- `DSH_UI_THEME` / `DSH_THEME` — `dark` 或 `light`，强制指定卡片主题；否则读取配置中 `cordis.patch.yml` 的 `ui-theme.preference`（回退为深色）。
-- 工具每次调用也接受 `theme: "auto" | "dark" | "light"`。
-
-## 本地化
-
-- 三份 README：英文（[README.md](README.md)）、俄文（[README.ru.md](README.ru.md)）、中文（本文件）。
-- 插件标题和描述通过 `locale/en.json`、`locale/ru.json`、`locale/zh.json` 本地化；DSH 会根据界面语言显示对应版本。
-- SVG 工具包能正确测量和绘制拉丁字母、西里尔字母与 CJK 字符。卡片文字由模型使用用户的语言书写。
-- 技能文件：`skills/visual-explainer/SKILL.md`（英文，已注册）、`SKILL.ru.md`（俄文）、`SKILL.zh.md`（中文）。
-
-## 安全与限制
-
-- 现成 SVG 会经过校验：禁止 `<script>`、`on*` 属性、`<foreignObject>`、外部链接（`http(s)://`、`@import`）。
-- 文件只写入可视化目录；超过 300 个的旧文件会被清理。
-- 插件是全局的（配置级别）：对配置的所有预设和项目生效，包括子代理。主动绘图规则是给模型的指令，而不是硬性处理器：它会要求模型在合适的解释中调用 `visual`，但模型可能因回答较短或没有合适类型而跳过调用。
-- 颜色取自 DSH 0.4.0-rc.1 令牌调色板；内置调色板在两套主题下保证文本 ≥ 4.5:1、图形 ≥ 3:1。已保存的 SVG 不会重新着色。
-- 清单未固定 DSH 版本：插件面向 0.3.x–0.4.x API，已在 0.4.0-rc.1 上测试；更老的版本可能不兼容。
-
-## 目录结构
+<details>
+<summary><b>项目结构</b></summary>
 
 ```
 index.js                 Host 插件：`visual` 工具、提示词规则、技能注册
-client.js                客户端部分：CSS 图片宽度
-lib/kit.js               SVG 生成器：14 种类型、字段归一化、安全、主题
-skills/visual-explainer/ 模型技能参考（EN、RU、ZH）
+client.js                客户端部分：聊天图片宽度规则
+lib/kit.js               SVG 生成器：14 种类型、字段归一化、主题、安全
+skills/visual-explainer/ 模型参考（EN、RU、ZH）
 locale/                  插件标题和描述（en、ru、zh）
 bin/preview.mjs          所有类型的本地预览构建
 bin/samples-i18n.mjs     英文和中文示例规格
 docs/screenshots/        示例卡片（en、ru、zh）
-icon.svg                 插件图标
+docs/banner.png          README 横幅
+docs/social-preview.png  社交预览图
+screenshots.json         dsh-market 卡片精选图库
+icon.svg / icon-180.png  插件图标
 cordis.patch.yml         将插件插入配置
 CHANGELOG.md             版本历史
 LICENSE                  MIT 许可证
 ```
 
-## 许可证
+</details>
+
+## 📄 许可证
 
 [MIT](LICENSE) © 2026 mortvyyded。许可证涵盖插件代码、技能和文档。
+
+---
+
+<p align="center">
+  <sub>为 DeepSeek Harness 打造 · MIT · <a href="https://github.com/mortvyyded/dsh-visual-explainer/issues">报告问题</a> · <a href="https://github.com/mortvyyded/dsh-visual-explainer/releases">发布版本</a></sub>
+</p>
