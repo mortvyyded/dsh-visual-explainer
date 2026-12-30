@@ -90,16 +90,23 @@
 
 需要 **DeepSeek Harness Desktop**（已在 **0.4.0-rc.1** 上测试）。无需单独安装 Node.js——SVG 工具包是随插件分发的纯 JavaScript 代码。
 
-**从 GitHub 安装（推荐）：**
+**从 npm 安装（推荐）：**
 
-1. 在 DSH 中打开 **插件 → 添加插件**。
-2. 粘贴仓库地址：`https://github.com/mortvyyded/dsh-visual-explainer`
-3. 点击 **安装**。
+1. 在 DSH 中打开 **插件 → 添加插件**，粘贴包名：`dsh-visual-explainer`
+2. 或运行命令：
+
+```sh
+dsh plugin --profile desktop add dsh-visual-explainer
+```
+
+包页面：[npmjs.com/package/dsh-visual-explainer](https://www.npmjs.com/package/dsh-visual-explainer)。DSH Web 请使用 `--profile web`。
 
 `visual` 工具、提示词规则、`visual-explainer` 技能和客户端 CSS 会立即生效，无需重启。如果聊天中图片宽度没有变化，请刷新页面（F5）。
 
 <details>
 <summary><b>其他安装方式</b></summary>
+
+**GitHub。** 在 DSH 中打开 **插件 → 添加插件**，粘贴仓库地址：`https://github.com/mortvyyded/dsh-visual-explainer`。
 
 **Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.2.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
 

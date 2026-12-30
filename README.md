@@ -90,16 +90,23 @@ Kinds accept practical aliases (for example `todo` / `tasks` → `checklist`, `m
 
 Requires **DeepSeek Harness Desktop** (tested on **0.4.0-rc.1**). No separate Node.js install is needed — the SVG kit is plain JavaScript shipped inside the plugin.
 
-**Install from GitHub (recommended):**
+**Install from npm (recommended):**
 
-1. In DSH open **Plugins → Add plugin**.
-2. Paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`
-3. Click **Install**.
+1. In DSH open **Plugins → Add plugin** and paste the package name: `dsh-visual-explainer`
+2. Or run the CLI command:
+
+```sh
+dsh plugin --profile desktop add dsh-visual-explainer
+```
+
+Package page: [npmjs.com/package/dsh-visual-explainer](https://www.npmjs.com/package/dsh-visual-explainer). For DSH Web use `--profile web`.
 
 The `visual` tool, prompt policy, `visual-explainer` skill and client CSS become active right away, without a restart. If the chat image width doesn't update, refresh the page (F5).
 
 <details>
 <summary><b>Other installation options</b></summary>
+
+**GitHub.** In DSH open **Plugins → Add plugin** and paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
 **Release ZIP.** Download `dsh-visual-explainer-0.4.2.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
 

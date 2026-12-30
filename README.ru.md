@@ -90,16 +90,23 @@
 
 Нужен **DeepSeek Harness Desktop** (проверено на **0.4.0-rc.1**). Ставить Node.js отдельно не нужно — SVG-кит написан на обычном JavaScript и поставляется внутри плагина.
 
-**Установка из GitHub (рекомендуется):**
+**Установка из npm (рекомендуется):**
 
-1. В DSH откройте **Плагины → Добавить плагин**.
-2. Вставьте URL репозитория: `https://github.com/mortvyyded/dsh-visual-explainer`
-3. Нажмите **Установить**.
+1. В DSH откройте **Плагины → Добавить плагин** и вставьте имя пакета: `dsh-visual-explainer`
+2. Или запустите команду:
+
+```sh
+dsh plugin --profile desktop add dsh-visual-explainer
+```
+
+Страница пакета: [npmjs.com/package/dsh-visual-explainer](https://www.npmjs.com/package/dsh-visual-explainer). Для DSH Web укажите `--profile web`.
 
 Инструмент `visual`, политика в промпте, скилл `visual-explainer` и клиентский CSS заработают сразу, без перезапуска. Если ширина картинок в чате не обновилась, обновите страницу (F5).
 
 <details>
 <summary><b>Другие способы установки</b></summary>
+
+**GitHub.** В DSH откройте **Плагины → Добавить плагин** и вставьте URL репозитория: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
 **ZIP релиза.** Скачайте `dsh-visual-explainer-0.4.2.zip` со страницы [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), распакуйте, затем в DSH откройте **Плагины → Добавить плагин** и вставьте путь к распакованной папке (например, `C:\Users\Имя\Downloads\dsh-visual-explainer`).
 
