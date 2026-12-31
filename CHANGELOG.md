@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.4] — 2026-12-31
+
+### Fixed
+
+- `normTone` now resolves only own keys of the tone table: tone names such as `constructor`, `__proto__`, `toString` or `valueOf` are treated as `neutral` instead of leaking `Object.prototype` members into a render-time `TypeError`.
+- `wrapText` computes cumulative character widths and finds forced line breaks with binary search, so very long unbroken text wraps in milliseconds instead of seconds.
+- Long `flow` chains in `horizontal` direction fall back to the vertical stack when a column would be narrower than 96 px, keeping labels readable instead of one letter per line.
+- The flow size-limit test now targets the 20-edge limit with explicit node ids, and the cycle branch is covered by its own assertion.
+- The client CSS selector is scoped by the `-dsh-visual.svg` file-name marker emitted by the host, so card sizing works with any `DSH_VISUALS_DIR` and no longer matches unrelated images whose URL contains "visuals".
+
+### Changed
+
+- Saved cards are kept indefinitely by default so Markdown links in earlier chat messages keep working; set `DSH_VISUALS_MAX_FILES` to a positive integer to opt into pruning the oldest `.svg` files beyond that limit.
+- Added regression tests for tone alias safety, long-word wrapping, long horizontal flows, and card marker/retention (`test/index.test.mjs`).
+
 ## [0.4.3] — 2026-12-31
 
 ### Fixed

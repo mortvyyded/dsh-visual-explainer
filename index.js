@@ -17,7 +17,7 @@ export const inject = ['tools', 'skills', 'systemPrompt'];
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_NAME = 'visual-explainer';
-const MAX_FILES = 300;
+const VISUAL_MARKER = '-dsh-visual';
 let callCount = 0;
 
 function dshHome() {
@@ -76,7 +76,19 @@ function altText(value) {
     .slice(0, 300) || 'Visual';
 }
 
-function pruneOld(dir) {
+// Retention is opt-in: by default every saved card stays on disk so old
+// Markdown links in conversations keep working. Set DSH_VISUALS_MAX_FILES to a
+// positive integer to keep at most that many .svg files in the visuals dir.
+function maxFiles() {
+  const raw = process.env.DSH_VISUALS_MAX_FILES;
+  if (raw == null || raw === '' || raw === '0') return 0;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+function pruneOld(dir, keepPath) {
+  const limit = maxFiles();
+  if (!limit) return;
   try {
     const files = fs.readdirSync(dir)
       .filter((f) => f.endsWith('.svg'))
@@ -86,7 +98,12 @@ function pruneOld(dir) {
       })
       .filter(Boolean)
       .sort((a, b) => b.mtime - a.mtime);
-    for (const stale of files.slice(MAX_FILES)) {
+    const keep = keepPath ? path.resolve(keepPath) : '';
+    const keepIsListed = files.some((f) => path.resolve(f.p) === keep);
+    const keepAmong = Math.max(0, limit - (keepIsListed ? 1 : 0));
+    const others = files.filter((f) => path.resolve(f.p) !== keep);
+    const toDelete = keepIsListed ? others.slice(keepAmong) : files.slice(limit);
+    for (const stale of toDelete) {
       try { fs.unlinkSync(stale.p); } catch { /* ignore */ }
     }
   } catch { /* ignore */ }
@@ -194,7 +211,7 @@ function buildTool() {
       fs.mkdirSync(dir, { recursive: true });
       const base = slugify(args.name) || slugify(result.kind) || 'visual';
       const stamp = Date.now().toString(36) + (callCount++ % 36).toString(36);
-      const file = path.join(dir, `${base}-${stamp}.svg`);
+      const file = path.join(dir, `${base}-${stamp}${VISUAL_MARKER}.svg`);
       fs.writeFileSync(file, result.svg, 'utf8');
       const posix = file.replace(/\\/g, '/');
       const specTitle = args.spec && typeof args.spec === 'object' ? (args.spec.title || args.spec.heading) : '';
@@ -205,7 +222,7 @@ function buildTool() {
       }
       const alt = altText(args.alt || specTitle || rawTitle || args.name || (result.kind === 'raw' ? 'Custom SVG' : result.kind));
       const markdown = `![${alt}](<${posix}>)`;
-      pruneOld(dir);
+      pruneOld(dir, file);
       return {
         path: file,
         markdown,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { measureText, renderRaw, renderVisual, validateRawSvg, wrapText, THEMES } from '../lib/kit.js';
+import { measureText, normTone, renderRaw, renderVisual, validateRawSvg, wrapText, THEMES } from '../lib/kit.js';
 
 const checklist = (items = [{ label: 'One', status: 'done' }]) => ({ kind: 'checklist', title: 'Plan', items });
 
@@ -47,6 +47,66 @@ test('bold text wraps inside the requested width', () => {
   assert.ok(measureText('A', 14, 700) > measureText('A', 14, 400));
 });
 
+test('long unbroken text wraps quickly without overflowing the width', () => {
+  const started = performance.now();
+  const lines = wrapText('a'.repeat(20000), 500, 13.5, 600, 4);
+  const elapsed = performance.now() - started;
+  assert.equal(lines.length, 4);
+  assert.ok(elapsed < 2000, `wrapText took ${elapsed.toFixed(0)}ms for 20000 chars`);
+  for (const line of lines.slice(0, 3)) assert.ok(measureText(line, 13.5, 600) <= 500);
+  assert.ok(measureText(lines[3], 13.5, 600) <= 500);
+});
+
+test('tone names never resolve to Object.prototype members', () => {
+  for (const key of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty', 'prototype']) {
+    assert.equal(typeof normTone(key), 'string');
+    assert.equal(normTone(key), 'neutral', key);
+  }
+  assert.equal(normTone('Success'), 'success');
+  const specs = [
+    { kind: 'hero', value: '42', tone: 'constructor', progress: 0.5 },
+    {
+      kind: 'checklist',
+      items: [{ label: 'One', status: 'done' }],
+      progress: { value: 0.5, tone: 'constructor' },
+      footer: { left: 'a', tone: '__proto__' },
+    },
+    { kind: 'cards', items: [{ label: 'A', value: '1', tone: 'constructor' }] },
+    { kind: 'bars', items: [{ label: 'A', value: 1, tone: '__proto__' }] },
+    {
+      kind: 'flow',
+      nodes: [{ id: 'a', label: 'A', tone: 'constructor' }, { id: 'b', label: 'B' }],
+      edges: [{ from: 'a', to: 'b' }],
+    },
+    {
+      kind: 'architecture',
+      columns: [
+        { title: 'A', tone: 'constructor', items: [{ label: 'x' }] },
+        { title: 'B', items: [{ label: 'y' }] },
+      ],
+    },
+    { kind: 'scorecard', segments: [{ label: 'A', value: 1, tone: 'constructor' }] },
+    { kind: 'gantt', items: [{ label: 'A', start: 0, end: 1, tone: '__proto__' }] },
+  ];
+  for (const spec of specs) {
+    assert.doesNotThrow(() => renderVisual(spec), spec.kind);
+  }
+});
+
+test('long horizontal flow chains fall back to a vertical stack', () => {
+  const nodes = Array.from({ length: 12 }, (_, i) => ({ id: 'n' + i, label: 'Step ' + i }));
+  const edges = nodes.slice(1).map((n, i) => ({ from: 'n' + i, to: n.id }));
+  const { svg } = renderVisual({ kind: 'flow', direction: 'horizontal', nodes, edges });
+  assert.ok(svg.includes('>Step 0<'));
+  assert.ok(svg.includes('>Step 11<'));
+  const widths = [...svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="([^"]+)"/g)].map((m) => Number(m[1]));
+  assert.equal(widths.length, 12);
+  for (const w of widths) assert.ok(w >= 96, `flow node is too narrow: ${w}`);
+  const short = renderVisual({ kind: 'flow', direction: 'horizontal', nodes: nodes.slice(0, 4), edges: edges.slice(0, 3) });
+  const shortWidths = [...short.svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="([^"]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(shortWidths, [133, 133, 133, 133]);
+});
+
 test('size limits reject unreadable layouts', () => {
   const items = (n) => Array.from({ length: n }, (_, i) => ({ label: `Item ${i + 1}` }));
   assert.throws(() => renderVisual({ kind: 'cards', items: items(8).map((x) => ({ ...x, value: '1' })).concat({ label: 'X', value: '2' }) }), /up to 8 items/);
@@ -56,9 +116,14 @@ test('size limits reject unreadable layouts', () => {
   assert.throws(() => renderVisual({ kind: 'flow', nodes: items(13) }), /2–12 nodes/);
   assert.throws(() => renderVisual({
     kind: 'flow',
-    nodes: items(2),
-    edges: Array.from({ length: 21 }, (_, i) => ({ from: i % 2 ? '2' : '1', to: i % 2 ? '2' : '1' })),
-  }), /up to 20 edges|acyclic/);
+    nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }],
+    edges: Array.from({ length: 21 }, () => ({ from: 'a', to: 'b' })),
+  }), /up to 20 edges/);
+  assert.throws(() => renderVisual({
+    kind: 'flow',
+    nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }],
+    edges: [...Array.from({ length: 19 }, () => ({ from: 'a', to: 'b' })), { from: 'b', to: 'a' }],
+  }), /acyclic/);
   assert.throws(() => renderVisual({ kind: 'architecture', columns: items(5).map((x) => ({ title: x.label, items: [{ label: 'a' }] })) }), /2–4 columns/);
   assert.throws(() => renderVisual({ kind: 'architecture', columns: [{ title: 'A', items: items(5) }, { title: 'B', items: [{ label: 'b' }] }] }), /up to 4 items/);
   assert.throws(() => renderVisual({ kind: 'table', title: 'T', columns: items(6).map((x) => x.label), rows: [items(6).map((x) => x.label)] }), /2–5 columns/);

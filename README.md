@@ -24,7 +24,7 @@
 - **Native to DSH.** Card colors are aligned with DSH 0.4.0-rc.2 design tokens and follow the active dark/light theme. Text keeps WCAG AA contrast (≥ 4.5:1) and status fills stay ≥ 3:1 against cards in both themes.
 - **Accessible by default.** Structured cards add `role="img"`, `aria-label`, `<title>` and `<desc>`; an optional `alt` controls the Markdown alt text. Over-long inputs are rejected with a clear error instead of producing a cramped card.
 - **Readable, not cramped.** 780 px SVG cards span almost the full chat column and open full-screen on click. Latin, Cyrillic and CJK are measured and rendered properly.
-- **Offline and safe.** Zero runtime dependencies and no network calls. Raw SVG is scanned against a strict allowlist (no scripts, styles, links, images, animation or event handlers); files go only to `~/.dsh/visuals/`, and the oldest beyond 300 are pruned.
+- **Offline and safe.** Zero runtime dependencies and no network calls. Raw SVG is scanned against a strict allowlist (no scripts, styles, links, images, animation or event handlers); files go only to the visuals directory (`~/.dsh/visuals/` by default) and are kept there; set `DSH_VISUALS_MAX_FILES` to opt into pruning the oldest beyond that limit.
 
 ## 🖼 Gallery
 
@@ -110,7 +110,7 @@ The `visual` tool, prompt policy, `visual-explainer` skill and client CSS become
 
 **GitHub.** In DSH open **Plugins → Add plugin** and paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
-**Release ZIP.** Download `dsh-visual-explainer-0.4.3.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
+**Release ZIP.** Download `dsh-visual-explainer-0.4.4.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
 
 **Local clone.** Run `git clone https://github.com/mortvyyded/dsh-visual-explainer`, then in DSH go to **Plugins → Add plugin** and paste the clone folder path.
 
@@ -125,7 +125,7 @@ The plugin registers four pieces in your DSH profile:
 - **`visual` tool** — accepts `spec` (JSON) or a ready `svg`; renders a 780 px SVG in the active theme, saves it to `~/.dsh/visuals/`, and returns a Markdown image line that the model puts into its reply.
 - **Prompt policy** (`dsh-visual-explainer:policy`, order 3200) — tells the model when to add a visual, for every preset and project of the profile, including sub-agents.
 - **Runtime skill `visual-explainer`** — the complete field reference for all 14 kinds and how to choose between them.
-- **Client part (`client.js`)** — one narrow CSS rule: images from `~/.dsh/visuals/` use almost the full chat column width (up to 780 px, no 360 px height cap). Other chat images are untouched.
+- **Client part (`client.js`)** — one narrow CSS rule: images saved by this plugin (file names ending in `-dsh-visual.svg`) use almost the full chat column width (up to 780 px, no 360 px height cap). Other chat images are untouched.
 
 Example of a tool call:
 
@@ -151,7 +151,8 @@ Everything works out of the box; these knobs are optional.
 | --- | --- | --- |
 | `theme` tool argument | `auto` | Per-call override: `auto`, `dark` or `light`. |
 | `DSH_UI_THEME` / `DSH_THEME` | profile theme | Forces `dark` or `light`; otherwise the kit reads `ui-theme.preference` from the active profile's `cordis.patch.yml` (fallback: dark). |
-| `DSH_VISUALS_DIR` | `~/.dsh/visuals` | Where SVG cards are saved. The oldest files beyond 300 are pruned. |
+| `DSH_VISUALS_DIR` | `~/.dsh/visuals` | Where SVG cards are saved. Files are kept indefinitely by default. |
+| `DSH_VISUALS_MAX_FILES` | unset | Optional retention limit: with `N > 0`, the oldest `.svg` files beyond N are pruned when a new card is saved. |
 
 ## 🌍 Localization
 
@@ -164,7 +165,7 @@ Everything works out of the box; these knobs are optional.
 
 - Raw SVG input is scanned strict-allowlist style: only basic shapes, text, defs, local gradients and markers are accepted; scripts, event handlers, `foreignObject`, links, `use`, `image`, `<style>`, animation, external URLs, CSS, comments and XML declarations are rejected, and attribute values may not use `&...;` character references.
 - Structured kinds enforce readable limits (cards ≤ 8, checklist/timeline ≤ 12, bars/gantt ≤ 10, flow 2–12 acyclic nodes and ≤ 20 edges, architecture 2–4 × ≤ 4, table 2–5 × ≤ 8 rows, sequence 2–5 × ≤ 10 messages, scorecard ≤ 4 metrics × ≤ 6 segments). Validation errors include the item index and the expected field.
-- Files are written only to the visuals directory; the oldest beyond 300 are removed.
+- Files are written only to the visuals directory; by default they are kept indefinitely (set `DSH_VISUALS_MAX_FILES` to prune the oldest beyond a limit).
 - The plugin is profile-global: it applies to all presets and projects of the profile, including sub-agents.
 - Proactivity is a model instruction, not a hard interceptor: a model may skip `visual` for short replies or when no kind fits.
 - Card palettes are aligned with DSH 0.4.0-rc.2 design tokens and keep text ≥ 4.5:1, tone text ≥ 4.5:1 on its badge background, and status fills ≥ 3:1 against cards in both themes. Accent borders and unfilled bar tracks are decorative and intentionally low-contrast. Existing SVGs are not recolored.
