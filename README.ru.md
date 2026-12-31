@@ -110,7 +110,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 
 **GitHub.** В DSH откройте **Плагины → Добавить плагин** и вставьте URL репозитория: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
-**ZIP релиза.** Скачайте `dsh-visual-explainer-0.4.4.zip` со страницы [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), распакуйте, затем в DSH откройте **Плагины → Добавить плагин** и вставьте путь к распакованной папке (например, `C:\Users\Имя\Downloads\dsh-visual-explainer`).
+**ZIP релиза.** Скачайте `dsh-visual-explainer-0.4.5.zip` со страницы [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), распакуйте, затем в DSH откройте **Плагины → Добавить плагин** и вставьте путь к распакованной папке (например, `C:\Users\Имя\Downloads\dsh-visual-explainer`).
 
 **Локальный клон.** Выполните `git clone https://github.com/mortvyyded/dsh-visual-explainer`, затем в DSH: **Плагины → Добавить плагин** → путь к папке клона.
 
@@ -125,7 +125,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 - **Инструмент `visual`** — принимает `spec` (JSON) или готовый `svg`; рисует SVG 780 px в активной теме, сохраняет его в `~/.dsh/visuals/` и возвращает Markdown-строку с картинкой, которую модель вставляет в ответ.
 - **Политика в промпте** (`dsh-visual-explainer:policy`, order 3200) — подсказывает модели, когда добавить визуал; действует для всех пресетов и проектов профиля, включая под-агентов.
 - **Runtime-скилл `visual-explainer`** — полный справочник по полям всех 14 видов и правилам выбора.
-- **Клиентская часть (`client.js`)** — одно узкое CSS-правило: картинки, сохранённые этим плагином (имена файлов оканчиваются на `-dsh-visual.svg`), занимают почти всю ширину колонки чата (до 780 px, без ограничения высоты 360 px). Остальные картинки чата не затрагиваются.
+- **Клиентская часть (`client.js`)** — одно узкое CSS-правило: картинки, сохранённые этим плагином (имена файлов оканчиваются на `-dsh-visual.svg` или старые карточки лежат в пути `visuals`), занимают почти всю ширину колонки чата (до 780 px, без ограничения высоты 360 px). Остальные картинки чата не затрагиваются.
 
 Пример вызова инструмента:
 

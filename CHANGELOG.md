@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.5] — 2026-12-31
+
+### Fixed
+
+- Client CSS now matches both the new `-dsh-visual.svg` file-name marker and the legacy `visuals` path fragment, so cards saved by older versions and cards written by a not-yet-restarted host keep rendering at full chat width.
+
 ## [0.4.4] — 2026-12-31
 
 ### Fixed

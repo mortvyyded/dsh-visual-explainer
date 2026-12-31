@@ -110,7 +110,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 
 **GitHub。** 在 DSH 中打开 **插件 → 添加插件**，粘贴仓库地址：`https://github.com/mortvyyded/dsh-visual-explainer`。
 
-**Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.4.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
+**Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.5.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
 
 **本地克隆。** 执行 `git clone https://github.com/mortvyyded/dsh-visual-explainer`，然后在 DSH 中：**插件 → 添加插件** → 粘贴克隆目录路径。
 
@@ -125,7 +125,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 - **`visual` 工具** — 接受 `spec`（JSON）或现成的 `svg`；按当前主题渲染 780 px 的 SVG，保存到 `~/.dsh/visuals/`，并返回一行 Markdown 图片，由模型插入回复。
 - **提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 告诉模型何时添加可视化，对配置中的所有预设和项目生效，包括子代理。
 - **运行时技能 `visual-explainer`** — 14 种类型的完整字段参考与选择规则。
-- **客户端部分（`client.js`）** — 一条范围很小的 CSS 规则：本插件保存的图片（文件名以 `-dsh-visual.svg` 结尾）几乎占满聊天栏宽（最大 780 px，不受 360 px 高度限制）。其他聊天图片不受影响。
+- **客户端部分（`client.js`）** — 一条范围很小的 CSS 规则：本插件保存的图片（文件名以 `-dsh-visual.svg` 结尾，或旧版保存在 `visuals` 路径下的卡片）几乎占满聊天栏宽（最大 780 px，不受 360 px 高度限制）。其他聊天图片不受影响。
 
 工具调用示例：
 

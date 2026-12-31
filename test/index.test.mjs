@@ -18,6 +18,12 @@ function loadTool() {
 
 const svgFiles = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.svg'));
 
+test('client CSS matches both marker-scoped and legacy card paths', () => {
+  const css = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8');
+  assert.match(css, /img\[src\*="-dsh-visual\.svg"\]/);
+  assert.match(css, /img\[src\*="visuals"\]/);
+});
+
 test('saved cards carry the visual marker and are kept by default', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-visual-'));
   const saved = { dir: process.env.DSH_VISUALS_DIR, max: process.env.DSH_VISUALS_MAX_FILES };

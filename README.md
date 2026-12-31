@@ -110,7 +110,7 @@ The `visual` tool, prompt policy, `visual-explainer` skill and client CSS become
 
 **GitHub.** In DSH open **Plugins → Add plugin** and paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
-**Release ZIP.** Download `dsh-visual-explainer-0.4.4.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
+**Release ZIP.** Download `dsh-visual-explainer-0.4.5.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
 
 **Local clone.** Run `git clone https://github.com/mortvyyded/dsh-visual-explainer`, then in DSH go to **Plugins → Add plugin** and paste the clone folder path.
 
@@ -125,7 +125,7 @@ The plugin registers four pieces in your DSH profile:
 - **`visual` tool** — accepts `spec` (JSON) or a ready `svg`; renders a 780 px SVG in the active theme, saves it to `~/.dsh/visuals/`, and returns a Markdown image line that the model puts into its reply.
 - **Prompt policy** (`dsh-visual-explainer:policy`, order 3200) — tells the model when to add a visual, for every preset and project of the profile, including sub-agents.
 - **Runtime skill `visual-explainer`** — the complete field reference for all 14 kinds and how to choose between them.
-- **Client part (`client.js`)** — one narrow CSS rule: images saved by this plugin (file names ending in `-dsh-visual.svg`) use almost the full chat column width (up to 780 px, no 360 px height cap). Other chat images are untouched.
+- **Client part (`client.js`)** — one narrow CSS rule: images saved by this plugin (file names ending in `-dsh-visual.svg`, or legacy cards under a `visuals` path) use almost the full chat column width (up to 780 px, no 360 px height cap). Other chat images are untouched.
 
 Example of a tool call:
 
