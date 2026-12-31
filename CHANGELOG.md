@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.4.3] — 2026-12-31
+
+### Fixed
+
+- `bars` now shows numeric value labels again when items only provide `value` (the default empty `text` no longer masks it), and requires finite non-negative values.
+- `flow` validates that the graph is acyclic; a cycle now fails with the cycle path (for example `A → B → C → A`) instead of producing a broken far-right column of nodes.
+- Bold text is measured with its actual weight during wrapping, so long words and values stay inside cards and table cells.
+- Checklist and scorecard footers accept object badges without rendering `[object Object]`; non-primitive text fields are ignored by `takeText`.
+- `hero` progress labels are truncated inside half the card width, so long dates and captions no longer spill outside the card.
+- Raw SVG validation was replaced by a strict allowlist scanner: scripts, event handlers, `foreignObject`, links, `use`, `image`, `<style>`, animation, external URLs/CSS, comments, XML declarations, multiple roots, malformed tags and entity-encoded attribute values are rejected. Only basic shapes, text, defs, local gradients/markers and presentation attributes are accepted.
+- Light-theme `warning` status fill is darkened to keep ≥ 3:1 contrast on cards (including cardAlt); neutral/tone text pairs were rechecked against §1.4.3.
+
+### Added
+
+- Enforced readable limits: cards ≤ 8; checklist and timeline ≤ 12; bars and gantt ≤ 10; flow 2–12 nodes and ≤ 20 edges; architecture 2–4 columns × ≤ 4 items; table 2–5 columns × ≤ 8 rows; sequence 2–5 participants × ≤ 10 messages; scorecard ≤ 4 metrics × ≤ 6 segments; tree 1–4 branches × ≤ 6 children.
+- Accessibility metadata on structured kinds: `role="img"`, `aria-label`, `<title>` and `<desc>` (subtitle + visible text). New optional `alt` tool argument overrides Markdown alt text (max 300 chars).
+- Unit test suite `test/kit.test.mjs` (node:test) covering bars values and validation, flow cycles, bold wrapping, size limits, accessibility, footer objects, raw SVG allowlist and theme contrast; `npm test` runs it.
+
+### Changed
+
+- Documentation (README in EN/RU/ZH, SKILL in EN/RU/ZH, CHANGELOG) updated for limits, accessibility, strict raw SVG allowlist and tested DSH 0.4.0-rc.2; badges now include npm.
+- Client CSS selector simplified to `img[src*="visuals"]`; wide cards no longer hit the 640×360 cap.
+- Palette verified against DSH 0.4.0-rc.2 theme tokens; docs screenshots regenerated.
+
 ## [0.4.2] — 2026-12-29
 
 ### Changed

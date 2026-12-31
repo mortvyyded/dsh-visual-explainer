@@ -73,7 +73,7 @@ function altText(value) {
     .replace(/\s+/g, ' ')
     .replace(/[[\]]/g, '')
     .trim()
-    .slice(0, 80) || 'Visual';
+    .slice(0, 300) || 'Visual';
 }
 
 function pruneOld(dir) {
@@ -116,6 +116,7 @@ const PROMPT_TEXT = [
   '- Never invent data, numbers, or relationships that are not in your answer. The visual must agree with the text.',
   '- Every list item needs text: `label` (or `text`), optional `detail` (or `description`), plus `status` (`done`/`active`/`pending`/`error`) or boolean `done` for checklists/timelines. The tool rejects items without text — fix the spec and retry.',
   '- Use exact field names from the `visual-explainer` skill; e.g. `gantt` needs numeric `start`/`end` (or `duration`) in one unit — convert dates to day or week numbers, or use `timeline` instead. `table` needs `columns` and `rows`; `quadrant` needs exactly 4 quadrants.',
+  '- Respect the size limits so a card stays readable: cards ≤ 8; checklist and timeline ≤ 12; bars and gantt ≤ 10; flow 2–12 acyclic nodes (no loops); architecture 2–4 columns with ≤ 4 items each; table 2–5 columns × ≤ 8 rows; sequence ≤ 5 participants and ≤ 10 messages. Split large material or move details to the text.',
   '- Call `visual` with the `spec` argument (a JSON object with `kind`). The tool returns `markdown`; copy that exact line into your final reply on its own line, right after the paragraph it illustrates. Do not alter the path or drop the image after calling the tool.',
   '- The tool picks the active DSH theme automatically. Load the `visual-explainer` skill when you need the detailed spec for a kind, and fix the spec and retry if the tool reports a validation error.',
 ].join('\n');
@@ -123,7 +124,7 @@ const PROMPT_TEXT = [
 function buildTool() {
   return {
     name: 'visual',
-    description: 'Proactive visual explainer for DSH chat. Call this BEFORE writing the final answer whenever the reply explains a process/algorithm/plan (3+ steps), architecture or data flow, a comparison of 2+ options or pros/cons, project status/checklist/progress, metrics/benchmarks/numbers, a timeline or schedule, a decision matrix, hierarchy, table, or service interaction — even when the user did not ask for an image. It returns a Markdown image line that renders inline in chat. Supported kinds: ' + SUPPORTED_KINDS.join(', ') + '. Provide `spec` with a `kind` and data, or a complete safe `svg` string as a fallback.',
+    description: 'Proactive visual explainer for DSH chat. Call this BEFORE writing the final answer whenever the reply explains a process/algorithm/plan (3+ steps), architecture or data flow, a comparison of 2+ options or pros/cons, project status/checklist/progress, metrics/benchmarks/numbers, a timeline or schedule, a decision matrix, hierarchy, table, or service interaction — even when the user did not ask for an image. It returns a Markdown image line that renders inline in chat. Supported kinds: ' + SUPPORTED_KINDS.join(', ') + '. Provide `spec` with a `kind` and data, or a complete safe `svg` string as a fallback (strict allowlist: basic shapes, text, defs, markers and gradients only).',
     parameters: {
       type: 'object',
       properties: {
@@ -134,7 +135,11 @@ function buildTool() {
         },
         svg: {
           type: 'string',
-          description: 'Optional complete inline SVG fallback (no scripts, event handlers, foreignObject, or remote references). Use only when the built-in kinds cannot express the idea.',
+          description: 'Optional complete inline SVG fallback. Use only when the built-in kinds cannot express the idea. Only basic SVG shapes, text, defs, markers and local gradients are allowed; scripts, styles, links, images, animation, event handlers and remote URLs are rejected.',
+        },
+        alt: {
+          type: 'string',
+          description: 'Optional Markdown alt text for the image. Defaults to the spec title, the raw SVG <title>, or the kind name.',
         },
         theme: {
           type: 'string',
@@ -192,7 +197,13 @@ function buildTool() {
       const file = path.join(dir, `${base}-${stamp}.svg`);
       fs.writeFileSync(file, result.svg, 'utf8');
       const posix = file.replace(/\\/g, '/');
-      const alt = altText((args.spec && typeof args.spec === 'object' && (args.spec.title || args.spec.heading)) || (args.spec && args.spec.kind) || result.kind);
+      const specTitle = args.spec && typeof args.spec === 'object' ? (args.spec.title || args.spec.heading) : '';
+      let rawTitle = '';
+      if (result.kind === 'raw') {
+        const tm = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(result.svg);
+        rawTitle = tm ? tm[1].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim() : '';
+      }
+      const alt = altText(args.alt || specTitle || rawTitle || args.name || (result.kind === 'raw' ? 'Custom SVG' : result.kind));
       const markdown = `![${alt}](<${posix}>)`;
       pruneOld(dir);
       return {

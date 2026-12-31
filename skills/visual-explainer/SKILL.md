@@ -35,7 +35,7 @@ visual({
 
 The tool returns `markdown` like `![Title](<C:/.../visuals/checklist-xxxx.svg>)`. Copy this line into your reply **verbatim**, on its own line, right after the paragraph it illustrates. Do not change the path.
 
-Alternative: ready-made SVG — `visual({ svg: "<svg ...>...</svg>" })`. Use it only when the built-in kinds can't express the idea. `<script>`, `on*` attributes, `<foreignObject>`, external links (`http(s)://`) and `@import` are forbidden. The SVG must contain a complete `<svg xmlns="http://www.w3.org/2000/svg" viewBox="...">`.
+Alternative: ready-made SVG — `visual({ svg: "<svg ...>...</svg>" })`. Use it only when the built-in kinds can't express the idea. Raw SVG is scanned against a strict allowlist: only `svg`, `g`, `defs`, `title`, `desc`, basic shapes (`rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`), `text`/`tspan`, `linearGradient`/`radialGradient`/`stop`, `clipPath` and `marker`; only presentation attributes (no `style`, `class`, `href`, `on*`); no scripts, `foreignObject`, links, `use`, `image`, `<style>`, animation, external URLs, CSS, comments or XML declarations; attribute values may not contain character references (`&...;`). The SVG must be one complete `<svg xmlns="http://www.w3.org/2000/svg" viewBox="...">` element. Put your own `<title>`, `<desc>` and `aria-label` in raw SVG — they are allowed and recommended.
 
 ## Common fields
 
@@ -46,12 +46,15 @@ Alternative: ready-made SVG — `visual({ svg: "<svg ...>...</svg>" })`. Use it 
 - Tones: `success` (green), `warning` (yellow), `danger` (red), `info` (blue), `accent` (violet), `neutral` (gray). Every `tone` field is optional.
 - Statuses: `done`, `active`, `pending`, `error`, `skipped`, `info`.
 - Text: 2–6 words per label, no more than 6–7 items. Long lines wrap, but shorter is better.
+- Readable limits enforced by the tool: cards ≤ 8; checklist and timeline ≤ 12; bars and gantt ≤ 10; flow 2–12 nodes and ≤ 20 edges, acyclic; architecture 2–4 columns × ≤ 4 items; table 2–5 columns × ≤ 8 rows; sequence 2–5 participants × ≤ 10 messages; scorecard ≤ 4 metrics × ≤ 6 segments; tree 1–4 branches × ≤ 6 children; quadrant exactly 4. `bars` values must be finite and ≥ 0. Split large material or move details to the text.
 
 ## Aliases and required text
 
 The tool accepts common naming variants: `label` ↔ `text`/`title`/`name`, `detail` ↔ `description`/`hint`/`note`, `status` ↔ `state` or a boolean `done` (`true` → `done`, `false` → `pending`), `tone` ↔ `color`; lists — `items`/`nodes`/`steps`/`entries`; links — `links`/`edges`, `from`/`to` ↔ `source`/`target`; for `compare` you can use `pros` and `cons`. For `checklist`, progress can be a number (`0.72`) or `{ "value": 72 }`. For `table`, `columns` can be strings or `{ label, key }`, and `rows` can be arrays, `{ cells: [...] }` or objects keyed by column label/key. For `sequence`, `participants` may be strings and `from`/`to` accept a label or 1-based index. For `gantt`, `duration` works instead of `end`, and `marker` can be a bare number.
 
 But every item must have text: if the model passes an object with no suitable text field (e.g. `{ "foo": 1 }`), the tool returns an error with the item number and the list of keys it received. Fix the keys using the schema below and call `visual` again — empty cards are never drawn.
+
+Accessibility: structured kinds add `role="img"`, `aria-label`, `<title>` and `<desc>` (subtitle + visible text) automatically. Pass optional `alt` to override the Markdown alt text (max 300 chars). Raw SVG is kept as-is, so include its own `<title>`/`<desc>`/`aria-label`.
 
 ## Kinds
 

@@ -6,9 +6,9 @@ window.__ModuleLoader__.load({
   id: 'dsh-visual-explainer',
   factory() {
     const CSS = `
-button[class*="imageButton"] > img[class*="image"][src*="visuals"] {
-  max-width: min(100%, 780px);
-  max-height: none;
+img[src*="visuals"] {
+  max-width: min(100%, 780px) !important;
+  max-height: none !important;
 }
 `;
     return {

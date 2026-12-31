@@ -3,9 +3,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/dsh-visual-explainer"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-visual-explainer?style=flat-square&amp;label=npm&amp;color=cb3837"></a>
   <a href="https://github.com/mortvyyded/dsh-visual-explainer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mortvyyded/dsh-visual-explainer?style=flat-square&amp;label=release&amp;color=4176e6"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/mortvyyded/dsh-visual-explainer?style=flat-square&amp;color=22c55e"></a>
-  <img alt="Tested on DSH 0.4.0-rc.1" src="https://img.shields.io/badge/DSH-0.4.0--rc.1-4176e6?style=flat-square">
+  <img alt="Tested on DSH 0.4.0-rc.2" src="https://img.shields.io/badge/DSH-0.4.0--rc.2-4176e6?style=flat-square">
   <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square">
   <img alt="Docs in English, Russian and Chinese" src="https://img.shields.io/badge/docs-EN%20%C2%B7%20RU%20%C2%B7%20ZH-f59e0b?style=flat-square">
 </p>
@@ -18,11 +19,12 @@
 
 ## ✨ Why dsh-visual-explainer
 
-- **It draws on its own.** A profile-level prompt policy makes the model add one visual to suitable explanations, in every preset and project of the profile, including sub-agents. You never have to ask for a diagram.
+- **It draws on its own.** A profile-level prompt policy tells the model to add one visual to suitable explanations, in every preset and project of the profile, including sub-agents. No special command or per-project setup is needed; like any model instruction it can occasionally be skipped.
 - **14 kinds, one tool.** Flow, architecture, compare, table, quadrant, tree, sequence, checklist, cards, hero, bars, timeline, scorecard and gantt — all from a single `visual` call, plus a raw `svg` fallback for custom ideas.
-- **Native to DSH.** Card colors come from DSH design tokens and follow the active dark/light theme; text keeps WCAG AA contrast (≥ 4.5:1) and graphics stay ≥ 3:1 in both themes.
+- **Native to DSH.** Card colors are aligned with DSH 0.4.0-rc.2 design tokens and follow the active dark/light theme. Text keeps WCAG AA contrast (≥ 4.5:1) and status fills stay ≥ 3:1 against cards in both themes.
+- **Accessible by default.** Structured cards add `role="img"`, `aria-label`, `<title>` and `<desc>`; an optional `alt` controls the Markdown alt text. Over-long inputs are rejected with a clear error instead of producing a cramped card.
 - **Readable, not cramped.** 780 px SVG cards span almost the full chat column and open full-screen on click. Latin, Cyrillic and CJK are measured and rendered properly.
-- **Offline and safe.** Zero runtime dependencies and no network calls. Raw SVG is validated; files go only to `~/.dsh/visuals/`, and the oldest beyond 300 are pruned.
+- **Offline and safe.** Zero runtime dependencies and no network calls. Raw SVG is scanned against a strict allowlist (no scripts, styles, links, images, animation or event handlers); files go only to `~/.dsh/visuals/`, and the oldest beyond 300 are pruned.
 
 ## 🖼 Gallery
 
@@ -84,11 +86,11 @@ Every kind is described to the model in the runtime skill; you just ask in natur
 | `scorecard` | Metrics plus a distribution bar | Audit results, tests, budget |
 | `gantt` | Stages on a numeric scale | Release plans, durations, milestones |
 
-Kinds accept practical aliases (for example `todo` / `tasks` → `checklist`, `metrics` → `cards`, `roadmap` → `timeline`, `diagram` → `flow`), and arbitrary SVG is accepted as a fallback.
+Kinds accept practical aliases (for example `todo` / `tasks` → `checklist`, `metrics` → `cards`, `roadmap` → `timeline`, `diagram` → `flow`), and a safe raw SVG fallback is available for custom ideas.
 
 ## 🚀 Quick start
 
-Requires **DeepSeek Harness Desktop** (tested on **0.4.0-rc.1**). No separate Node.js install is needed — the SVG kit is plain JavaScript shipped inside the plugin.
+Requires **DeepSeek Harness Desktop** (tested on **0.4.0-rc.2**). No separate Node.js install is needed — the SVG kit is plain JavaScript shipped inside the plugin.
 
 **Install from npm (recommended):**
 
@@ -108,7 +110,7 @@ The `visual` tool, prompt policy, `visual-explainer` skill and client CSS become
 
 **GitHub.** In DSH open **Plugins → Add plugin** and paste the repository URL: `https://github.com/mortvyyded/dsh-visual-explainer`.
 
-**Release ZIP.** Download `dsh-visual-explainer-0.4.2.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
+**Release ZIP.** Download `dsh-visual-explainer-0.4.3.zip` from [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest), extract it, then in DSH go to **Plugins → Add plugin** and paste the path to the extracted folder (for example `C:\Users\Name\Downloads\dsh-visual-explainer`).
 
 **Local clone.** Run `git clone https://github.com/mortvyyded/dsh-visual-explainer`, then in DSH go to **Plugins → Add plugin** and paste the clone folder path.
 
@@ -160,12 +162,13 @@ Everything works out of the box; these knobs are optional.
 
 ## 🔒 Security and limitations
 
-- Raw SVG input is validated: `<script>`, `on*` attributes, `<foreignObject>` and external references (`http(s)://`, `@import`) are rejected.
+- Raw SVG input is scanned strict-allowlist style: only basic shapes, text, defs, local gradients and markers are accepted; scripts, event handlers, `foreignObject`, links, `use`, `image`, `<style>`, animation, external URLs, CSS, comments and XML declarations are rejected, and attribute values may not use `&...;` character references.
+- Structured kinds enforce readable limits (cards ≤ 8, checklist/timeline ≤ 12, bars/gantt ≤ 10, flow 2–12 acyclic nodes and ≤ 20 edges, architecture 2–4 × ≤ 4, table 2–5 × ≤ 8 rows, sequence 2–5 × ≤ 10 messages, scorecard ≤ 4 metrics × ≤ 6 segments). Validation errors include the item index and the expected field.
 - Files are written only to the visuals directory; the oldest beyond 300 are removed.
 - The plugin is profile-global: it applies to all presets and projects of the profile, including sub-agents.
 - Proactivity is a model instruction, not a hard interceptor: a model may skip `visual` for short replies or when no kind fits.
-- Card palettes follow DSH 0.4.0-rc.1 design tokens and keep text ≥ 4.5:1 and graphics ≥ 3:1 in both themes. Existing SVGs are not recolored.
-- The manifest does not pin a DSH version: the plugin targets the 0.3.x–0.4.x API and is tested on 0.4.0-rc.1; much older versions may be incompatible.
+- Card palettes are aligned with DSH 0.4.0-rc.2 design tokens and keep text ≥ 4.5:1, tone text ≥ 4.5:1 on its badge background, and status fills ≥ 3:1 against cards in both themes. Accent borders and unfilled bar tracks are decorative and intentionally low-contrast. Existing SVGs are not recolored.
+- The manifest does not pin a DSH version: the plugin targets the 0.3.x–0.4.x API and is tested on 0.4.0-rc.2; much older versions may be incompatible.
 
 ## 🛠 Development
 
@@ -173,6 +176,7 @@ No build step and no dependencies — `lib/kit.js` is self-contained. Generate p
 
 ```bash
 node bin/preview.mjs out dark en   # output dir, theme: dark|light, language: en|ru|zh
+node --test                        # unit tests: validation, limits, raw SVG allowlist, contrast
 ```
 
 <details>

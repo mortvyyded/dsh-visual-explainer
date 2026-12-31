@@ -35,7 +35,7 @@ visual({
 
 工具返回 `markdown`，形如 `![标题](<C:/.../visuals/checklist-xxxx.svg>)`。把这行**原样**复制到你的回复中，单独占一行，放在它所说明的段落之后。不要改动路径。
 
-备选方案：直接提供 SVG —— `visual({ svg: "<svg ...>...</svg>" })`。仅在内置类型无法表达想法时使用。禁止 `<script>`、`on*` 属性、`<foreignObject>`、外部链接（`http(s)://`）和 `@import`。SVG 必须包含完整的 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="...">`。
+备选方案：直接提供 SVG —— `visual({ svg: "<svg ...>...</svg>" })`。仅在内置类型无法表达想法时使用。原始 SVG 会按严格白名单扫描：仅允许 `svg`、`g`、`defs`、`title`、`desc`、基础图形（`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`path`）、`text`/`tspan`、`linearGradient`/`radialGradient`/`stop`、`clipPath`、`marker`；仅允许表现属性（禁止 `style`、`class`、`href`、`on*`）；禁止脚本、`foreignObject`、链接、`use`、`image`、`<style>`、动画、外部 URL、CSS、注释和 XML 声明；属性值中不得出现字符引用（`&...;`）。SVG 必须是完整的单个 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="...">`。请在原始 SVG 中自行加入 `<title>`、`<desc>` 和 `aria-label`，这些属性允许且推荐。
 
 ## 通用字段
 
@@ -46,12 +46,15 @@ visual({
 - 色调：`success`（绿）、`warning`（黄）、`danger`（红）、`info`（蓝）、`accent`（紫）、`neutral`（灰）。所有 `tone` 字段都是可选的。
 - 状态：`done`、`active`、`pending`、`error`、`skipped`、`info`。
 - 文字：每个标签 2–6 个词，不超过 6–7 项。长行会换行，但越短越好。
+- 工具强制执行的可读性上限：cards ≤ 8；checklist 和 timeline ≤ 12；bars 和 gantt ≤ 10；flow 2–12 个节点且 ≤ 20 条边，不能有环；architecture 2–4 列 × 每列 ≤ 4 项；table 2–5 列 × ≤ 8 行；sequence 2–5 个参与者 × ≤ 10 条消息；scorecard ≤ 4 个指标 × ≤ 6 个分段；tree 1–4 个分支 × 每个 ≤ 6 个子项；quadrant 必须正好 4 个。`bars` 的值必须为有限数字且 ≥ 0。内容多时拆分或把细节放进正文。
 
 ## 别名与必需的文本
 
 工具接受常见的字段别名：`label` ↔ `text`/`title`/`name`，`detail` ↔ `description`/`hint`/`note`，`status` ↔ `state` 或布尔值 `done`（`true` → `done`，`false` → `pending`），`tone` ↔ `color`；列表 — `items`/`nodes`/`steps`/`entries`；连线 — `links`/`edges`，`from`/`to` ↔ `source`/`target`；`compare` 可以使用 `pros` 和 `cons`。`checklist` 的进度可以是数字（`0.72`）或 `{ "value": 72 }`。对 `table`，`columns` 可以是字符串或 `{ label, key }`，`rows` 可以是数组、`{ cells: [...] }` 或按列标签/键取值的对象。对 `sequence`，`participants` 可以是字符串，`from`/`to` 支持标签或从 1 开始的索引。对 `gantt`，可用 `duration` 代替 `end`，`marker` 可以直接是数字。
 
 但每一项都必须有文本：如果模型传入的对象没有合适的文本字段（例如 `{ "foo": 1 }`），工具会报错，指出元素序号和收到的键名。按下面的模式修正键名后再次调用 `visual` —— 空白卡片不会被画出来。
+
+无障碍：结构化类型会自动添加 `role="img"`、`aria-label`、`<title>` 和 `<desc>`（副标题 + 可见文本）。可用可选参数 `alt` 覆盖 Markdown 图片说明（最多 300 字符）。原始 SVG 按原样保存，请自行包含 `<title>`/`<desc>`/`aria-label`。
 
 ## 类型
 
