@@ -24,7 +24,7 @@
 - **原生适配 DSH。** 卡片配色对齐 DSH 0.4.0-rc.2 设计令牌并跟随当前深色/浅色主题；两套主题下文本对比度满足 WCAG AA（≥ 4.5:1），状态填充色对卡片 ≥ 3:1。
 - **清晰易读。** 780 px 的 SVG 卡片几乎占满聊天栏宽，点击即可全屏查看；拉丁字母、西里尔字母和 CJK 字符都能正确测量和绘制。
 - **默认无障碍。** 结构化卡片自动添加 `role="img"`、`aria-label`、`<title>` 和 `<desc>`；可选的 `alt` 用于指定 Markdown 图片说明。过长的输入会得到清晰的错误提示，而不是被挤成一张难以阅读的卡片。
-- **离线、安全。** 零运行时依赖，不发起网络请求；原始 SVG 会按严格白名单扫描（禁止脚本、样式、链接、图片、动画和事件处理程序）；文件只写入可视化目录（默认为 `~/.dsh/visuals/`）并保留；设置 `DSH_VISUALS_MAX_FILES` 后才会清理超出数量的最旧文件。
+- **离线、安全。** 零运行时依赖，不发起网络请求；原始 SVG 会按严格白名单扫描（禁止脚本、样式、链接、图片、动画和事件处理程序）；文件只写入可视化目录（默认为 `~/.dsh/visuals/`）并保留；设置 `DSH_VISUALS_MAX_FILES` 后才会按上限清理最旧的插件卡片（`*-dsh-visual.svg`）。
 
 ## 🖼 图库
 
@@ -110,7 +110,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 
 **GitHub。** 在 DSH 中打开 **插件 → 添加插件**，粘贴仓库地址：`https://github.com/mortvyyded/dsh-visual-explainer`。
 
-**Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.5.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
+**Release ZIP。** 从 [Releases](https://github.com/mortvyyded/dsh-visual-explainer/releases/latest) 下载 `dsh-visual-explainer-0.4.6.zip` 并解压，然后在 DSH 中打开 **插件 → 添加插件**，粘贴解压后的文件夹路径（例如 `C:\Users\Name\Downloads\dsh-visual-explainer`）。
 
 **本地克隆。** 执行 `git clone https://github.com/mortvyyded/dsh-visual-explainer`，然后在 DSH 中：**插件 → 添加插件** → 粘贴克隆目录路径。
 
@@ -125,7 +125,7 @@ dsh plugin --profile desktop add dsh-visual-explainer
 - **`visual` 工具** — 接受 `spec`（JSON）或现成的 `svg`；按当前主题渲染 780 px 的 SVG，保存到 `~/.dsh/visuals/`，并返回一行 Markdown 图片，由模型插入回复。
 - **提示词规则**（`dsh-visual-explainer:policy`，order 3200）— 告诉模型何时添加可视化，对配置中的所有预设和项目生效，包括子代理。
 - **运行时技能 `visual-explainer`** — 14 种类型的完整字段参考与选择规则。
-- **客户端部分（`client.js`）** — 一条范围很小的 CSS 规则：本插件保存的图片（文件名以 `-dsh-visual.svg` 结尾，或旧版保存在 `visuals` 路径下的卡片）几乎占满聊天栏宽（最大 780 px，不受 360 px 高度限制）。其他聊天图片不受影响。
+- **客户端部分（`client.js`）** — 一条范围很小的 CSS 规则：本插件保存的图片（文件名以 `-dsh-visual.svg` 结尾，或旧版位于 `/visuals/` 路径下的 `.svg` 卡片）几乎占满聊天栏宽（最大 780 px，不受 360 px 高度限制）。其他聊天图片不受影响。
 
 工具调用示例：
 
@@ -152,7 +152,7 @@ visual({ "spec": {
 | 工具参数 `theme` | `auto` | 单次调用覆盖：`auto`、`dark` 或 `light`。 |
 | `DSH_UI_THEME` / `DSH_THEME` | 配置主题 | 强制指定 `dark` 或 `light`；否则工具包读取当前配置 `cordis.patch.yml` 中的 `ui-theme.preference`（回退为深色）。 |
 | `DSH_VISUALS_DIR` | `~/.dsh/visuals` | SVG 卡片保存目录；默认不删除旧文件。 |
-| `DSH_VISUALS_MAX_FILES` | 未设置 | 可选保留上限：设为 `N > 0` 时，保存新卡片后会清理超出 N 个的最旧 `.svg` 文件。 |
+| `DSH_VISUALS_MAX_FILES` | 未设置 | 可选保留上限：设为 `N > 0` 时，保存新卡片后会清理超出 N 个的最旧插件卡片（`*-dsh-visual.svg`）。其他 `.svg` 文件不受影响。 |
 
 ## 🌍 本地化
 
@@ -165,7 +165,7 @@ visual({ "spec": {
 
 - 原始 SVG 会按严格白名单扫描：只允许基础图形、文本、defs、本地渐变和 marker；禁止脚本、事件处理程序、`foreignObject`、链接、`use`、`image`、`<style>`、动画、外部 URL、CSS、注释和 XML 声明；属性值中不得使用 `&...;` 字符引用。
 - 结构化类型强制限制可读性（cards ≤ 8、checklist/timeline ≤ 12、bars/gantt ≤ 10、flow 2–12 个无环节点且 ≤ 20 条边、architecture 2–4 列 × ≤ 4 项、table 2–5 列 × ≤ 8 行、sequence 2–5 × ≤ 10 条消息、scorecard ≤ 4 指标 × ≤ 6 分段）。校验错误会给出元素索引和期望字段。
-- 文件只写入可视化目录；默认保留全部文件（设置 `DSH_VISUALS_MAX_FILES` 后才会清理超出上限的最旧文件）。
+- 文件只写入可视化目录；默认保留全部文件（设置 `DSH_VISUALS_MAX_FILES` 后才会清理超出上限的最旧插件卡片）。
 - 插件是全局的（配置级别）：对配置的所有预设和项目生效，包括子代理。
 - 主动绘图是给模型的指令，而非强制拦截：回答较短或没有合适类型时，模型可能跳过 `visual`。
 - 卡片配色对齐 DSH 0.4.0-rc.2 设计令牌，两套主题下保证文本 ≥ 4.5:1、状态文字在其背景上 ≥ 4.5:1、状态填充色对卡片 ≥ 3:1。强调边框和未填充的进度轨道属于装饰性元素，故意保持低对比度。已保存的 SVG 不会重新着色。

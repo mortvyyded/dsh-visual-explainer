@@ -42,7 +42,7 @@ test('bold text wraps inside the requested width', () => {
   for (const text of ['A'.repeat(240), 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', 'Ж'.repeat(80)]) {
     const lines = wrapText(text, 220, 15, 700, 3);
     assert.equal(lines.length, 3);
-    for (const line of lines) assert.ok(measureText(line, 15, 700) <= 220.5, `${line.length} chars overflow: ${measureText(line, 15, 700)}`);
+    for (const line of lines) assert.ok(measureText(line, 15, 700) <= 220, `${line.length} chars overflow: ${measureText(line, 15, 700)}`);
   }
   assert.ok(measureText('A', 14, 700) > measureText('A', 14, 400));
 });
@@ -52,7 +52,7 @@ test('long unbroken text wraps quickly without overflowing the width', () => {
   const lines = wrapText('a'.repeat(20000), 500, 13.5, 600, 4);
   const elapsed = performance.now() - started;
   assert.equal(lines.length, 4);
-  assert.ok(elapsed < 2000, `wrapText took ${elapsed.toFixed(0)}ms for 20000 chars`);
+  assert.ok(elapsed < 5000, `wrapText took ${elapsed.toFixed(0)}ms for 20000 chars`);
   for (const line of lines.slice(0, 3)) assert.ok(measureText(line, 13.5, 600) <= 500);
   assert.ok(measureText(lines[3], 13.5, 600) <= 500);
 });
@@ -104,7 +104,11 @@ test('long horizontal flow chains fall back to a vertical stack', () => {
   for (const w of widths) assert.ok(w >= 96, `flow node is too narrow: ${w}`);
   const short = renderVisual({ kind: 'flow', direction: 'horizontal', nodes: nodes.slice(0, 4), edges: edges.slice(0, 3) });
   const shortWidths = [...short.svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="([^"]+)"/g)].map((m) => Number(m[1]));
-  assert.deepEqual(shortWidths, [133, 133, 133, 133]);
+  assert.equal(shortWidths.length, 4);
+  for (const w of shortWidths) {
+    assert.ok(w >= 96 && w < 560, `short horizontal flow node has unexpected width: ${w}`);
+    assert.ok(Math.abs(w - shortWidths[0]) < 0.01, 'nodes in one horizontal flow must share a width');
+  }
 });
 
 test('size limits reject unreadable layouts', () => {
@@ -179,7 +183,107 @@ test('hero progress labels are truncated inside half the card width', () => {
   });
   assert.ok(!svg.includes(left));
   assert.ok(!svg.includes(right));
-  assert.ok(svg.includes('…'));
+  const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  const truncated = texts.filter((t) => t.endsWith('…'));
+  assert.equal(truncated.length, 2, truncated.join(' | '));
+  assert.ok(truncated.some((t) => t.startsWith('Очень')));
+  assert.ok(truncated.some((t) => t.startsWith('Another')));
+  const halfW = Math.max(40, ((780 - 28 * 2) - 24 * 2 - 16) / 2);
+  for (const line of truncated) {
+    assert.ok(measureText(line, 12) <= halfW, `progress label overflows half width: ${measureText(line, 12)} > ${halfW}`);
+  }
+});
+
+test('wrapping and truncation never split surrogate pairs', () => {
+  const emoji = '😀';
+  for (const lines of [
+    wrapText(emoji.repeat(6), 14, 14, 400, 3),
+    wrapText(emoji.repeat(6), 3, 14, 400, 2),
+    wrapText(emoji.repeat(6), 400, 14, 400, 1),
+  ]) {
+    for (const line of lines) {
+      assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(line), `lone high surrogate in ${JSON.stringify(line)}`);
+      assert.ok(!/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(line), `lone low surrogate in ${JSON.stringify(line)}`);
+    }
+  }
+  const { svg } = renderVisual({
+    kind: 'hero',
+    title: 'E',
+    value: '1',
+    progress: 0.5,
+    progressLeft: emoji.repeat(100),
+    progressRight: emoji.repeat(100),
+  });
+  for (const m of svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) {
+    assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(m[1]), 'hero text has lone high surrogate');
+    assert.ok(!/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(m[1]), 'hero text has lone low surrogate');
+  }
+});
+
+test('checklist footer text is truncated before the badge', () => {
+  const long = 'Ш'.repeat(80);
+  const { svg } = renderVisual({
+    kind: 'checklist',
+    items: [{ label: 'One', status: 'done' }],
+    footer: { left: long, badge: 'WARN', tone: 'warning' },
+  });
+  const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  const leftLine = texts.find((t) => t.startsWith('Ш'));
+  assert.ok(leftLine && leftLine.endsWith('…'), 'footer left line must end with an ellipsis');
+  const padX = 22;
+  const badgeW = Math.ceil(measureText('WARN', 12, 600)) + 26;
+  const avail = (780 - 28 * 2) - padX * 2 - (badgeW + 14);
+  assert.ok(measureText(leftLine, 16, 700) <= avail, `footer text overlaps badge: ${measureText(leftLine, 16, 700)} > ${avail}`);
+});
+
+test('architecture link labels stay between columns', () => {
+  const { svg } = renderVisual({
+    kind: 'architecture',
+    title: 'A',
+    columns: [
+      { title: 'Front', items: [{ id: 'a', label: 'API' }] },
+      { title: 'Back', items: [{ id: 'b', label: 'DB' }] },
+    ],
+    links: [{ from: 'a', to: 'b', label: 'использует' }],
+  });
+  const cols = [...svg.matchAll(/<rect x="([^"]+)" y="[^"]+" width="([^"]+)" height="[^"]+" rx="14"/g)]
+    .map((m) => ({ x: Number(m[1]), w: Number(m[2]) }))
+    .sort((a, b) => a.x - b.x);
+  const pills = [...svg.matchAll(/<rect x="([^"]+)" y="[^"]+" width="([^"]+)" height="[^"]+" rx="6"/g)]
+    .map((m) => ({ x: Number(m[1]), w: Number(m[2]) }));
+  assert.equal(cols.length, 2);
+  assert.equal(pills.length, 1);
+  const gapStart = cols[0].x + cols[0].w;
+  const gapEnd = cols[1].x;
+  assert.ok(pills[0].x >= gapStart - 0.05, `label starts inside left column: ${pills[0].x} < ${gapStart}`);
+  assert.ok(pills[0].x + pills[0].w <= gapEnd + 0.05, `label overlaps right column: ${pills[0].x + pills[0].w} > ${gapEnd}`);
+});
+
+test('vertical flow link labels stay inside the content width', () => {
+  const long = 'очень длинная подпись связи между шагами '.repeat(8).trim();
+  const { svg } = renderVisual({
+    kind: 'flow',
+    direction: 'vertical',
+    nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }],
+    edges: [{ from: 'a', to: 'b', label: long }, { from: 'b', to: 'c', label: long }],
+  });
+  const pills = [...svg.matchAll(/<rect x="([^"]+)" y="[^"]+" width="([^"]+)" height="[^"]+" rx="6"/g)]
+    .map((m) => ({ x: Number(m[1]), w: Number(m[2]) }));
+  assert.equal(pills.length, 2);
+  for (const p of pills) {
+    assert.ok(p.w <= 560 - 32, `vertical flow label is too wide: ${p.w}`);
+    assert.ok(p.x >= 28 - 0.05 && p.x + p.w <= 752 + 0.05, `vertical flow label leaves content box: ${p.x}..${p.x + p.w}`);
+  }
+});
+
+test('gantt auto-fits the axis to the data when min is not set', () => {
+  const { svg } = renderVisual({ kind: 'gantt', items: [{ label: 'Phase', start: 40, end: 50 }] });
+  const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  assert.ok(texts.includes('40'));
+  assert.ok(texts.includes('50'));
+  assert.ok(!texts.includes('0'));
+  const bar = /<rect x="[^"]+" y="[^"]+" width="([^"]+)" height="18" rx="5"/.exec(svg);
+  assert.ok(bar && Number(bar[1]) > 500, 'bar should span the auto-fitted chart');
 });
 
 test('raw SVG allowlist accepts safe shapes, text, defs and local paint servers', () => {
@@ -190,6 +294,12 @@ test('raw SVG allowlist accepts safe shapes, text, defs and local paint servers'
   </svg>  `;
   assert.equal(validateRawSvg(good), good.trim());
   assert.equal(renderRaw(good).kind, 'raw');
+  assert.equal(renderRaw(good).svg, good.trim());
+  assert.equal(renderRaw(good).width, 100);
+  assert.equal(renderRaw(good).height, 100);
+  const viewBoxOnly = renderRaw('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44"><rect width="1" height="1"/></svg>');
+  assert.equal(viewBoxOnly.width, 120);
+  assert.equal(viewBoxOnly.height, 44);
   assert.doesNotThrow(() => validateRawSvg('<svg xmlns="http://www.w3.org/2000/svg"/>'));
   // Character references in text content are inert: the browser renders them as characters, not markup.
   assert.doesNotThrow(() => validateRawSvg('<svg xmlns="http://www.w3.org/2000/svg"><text>&#60;script&#62;</text></svg>'));

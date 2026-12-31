@@ -53,11 +53,33 @@ function detectTheme() {
     seen.add(file);
     try {
       const text = fs.readFileSync(file, 'utf8');
-      const m = text.match(/ui-theme[\s\S]{0,400}?preference\s*:\s*(light|dark)/);
-      if (m) return m[1];
+      const theme = themePreferenceFromConfig(text);
+      if (theme) return theme;
     } catch { /* ignore unreadable profile */ }
   }
   return 'dark';
+}
+
+// Read `preference: light|dark` only from the ui-theme entry's own YAML block.
+// A plain distance-based regex can drift into a neighbouring plugin block.
+function themePreferenceFromConfig(text) {
+  const lines = String(text ?? '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*(?:-\s*)?(?:id\s*:\s*)?["']?ui-theme["']?\s*:?\s*(?:#.*)?$/.test(lines[i])) continue;
+    const baseIndent = /^(\s*)/.exec(lines[i])[1].length;
+    for (let j = i; j < lines.length; j++) {
+      const line = lines[j];
+      if (j > i) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const indent = /^(\s*)/.exec(line)[1].length;
+        if (indent <= baseIndent) break;
+      }
+      const m = /\bpreference\s*:\s*["']?(light|dark)["']?\b/.exec(line);
+      if (m) return m[1];
+    }
+  }
+  return null;
 }
 
 function slugify(value) {
@@ -76,9 +98,17 @@ function altText(value) {
     .slice(0, 300) || 'Visual';
 }
 
+const NAMED_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&apos;': "'" };
+
+// Decode character references in one pass, so `&amp;lt;` becomes the literal
+// text `&lt;` instead of being decoded a second time into `<`.
+function decodeEntitiesOnce(value) {
+  return String(value ?? '').replace(/&(?:amp|lt|gt|quot|#39|apos);/g, (token) => NAMED_ENTITIES[token] ?? token);
+}
+
 // Retention is opt-in: by default every saved card stays on disk so old
 // Markdown links in conversations keep working. Set DSH_VISUALS_MAX_FILES to a
-// positive integer to keep at most that many .svg files in the visuals dir.
+// positive integer to keep at most that many plugin cards in the visuals dir.
 function maxFiles() {
   const raw = process.env.DSH_VISUALS_MAX_FILES;
   if (raw == null || raw === '' || raw === '0') return 0;
@@ -91,7 +121,7 @@ function pruneOld(dir, keepPath) {
   if (!limit) return;
   try {
     const files = fs.readdirSync(dir)
-      .filter((f) => f.endsWith('.svg'))
+      .filter((f) => f.endsWith(`${VISUAL_MARKER}.svg`))
       .map((f) => {
         const p = path.join(dir, f);
         try { return { p, mtime: fs.statSync(p).mtimeMs }; } catch { return null; }
@@ -187,9 +217,10 @@ function buildTool() {
       },
       render(_args, value) {
         const v = value && typeof value === 'object' ? value : {};
+        const size = v.width > 0 && v.height > 0 ? `, ${v.width}x${v.height}` : '';
         return [{
           type: 'text',
-          text: `Visual ready (${v.kind}, ${v.theme} theme, ${v.width}x${v.height}).\nPaste this Markdown line into your reply on its own line:\n${v.markdown}`,
+          text: `Visual ready (${v.kind}, ${v.theme} theme${size}).\nPaste this Markdown line into your reply on its own line:\n${v.markdown}`,
         }];
       },
     },
@@ -218,7 +249,7 @@ function buildTool() {
       let rawTitle = '';
       if (result.kind === 'raw') {
         const tm = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(result.svg);
-        rawTitle = tm ? tm[1].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim() : '';
+        rawTitle = tm ? decodeEntitiesOnce(tm[1].replace(/<[^>]*>/g, ' ')).trim() : '';
       }
       const alt = altText(args.alt || specTitle || rawTitle || args.name || (result.kind === 'raw' ? 'Custom SVG' : result.kind));
       const markdown = `![${alt}](<${posix}>)`;
